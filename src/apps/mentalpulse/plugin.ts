@@ -11,10 +11,12 @@ export const mentalPulsePlugin: MarrowAppPlugin = {
     name: 'MentalPulse',
     tagline: '6 modules · mental math',
     icon: Calculator,
+    // Cyber HUD theme. Hub chrome renders white text on `accent`, so it uses Pulse Purple
+    // (readable); Neon Blue is the in-app primary (see the mp-* tokens in index.css).
     theme: {
-      accent: '#10b981',
-      accentSoft: 'rgb(16 185 129 / 0.16)',
-      accentText: '#6ee7b7',
+      accent: '#6C5DD3',
+      accentSoft: 'rgb(0 229 255 / 0.14)',
+      accentText: '#00E5FF',
     },
   },
   Screen: MentalPulseScreen,
