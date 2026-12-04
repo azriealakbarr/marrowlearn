@@ -1,7 +1,7 @@
 import { Activity, ChevronDown, Flame, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AppScreenProps, InteractionPhase, ValidationResult } from '../../core/types/plugin'
-import { EcgLine, Wordmark } from './brand'
+import { EcgLine, MentalPulseWordmark } from './brand'
 import { Dashboard } from './Dashboard'
 import { MODULES, getModule } from './generators'
 import { mentalPulseHints } from './hints'
@@ -246,7 +246,7 @@ function ModulePicker({ moduleId, tier, onChoose, onClose }: ModulePickerProps) 
     >
       <div className="flex items-center gap-2 pt-1">
         <h2 className="flex min-w-0 flex-1 items-center gap-2 text-base">
-          <Wordmark />
+          <MentalPulseWordmark />
           <span className="text-xs font-semibold tracking-wider text-mp-muted uppercase">Practice</span>
           <EcgLine className="min-w-0 flex-1" />
         </h2>
