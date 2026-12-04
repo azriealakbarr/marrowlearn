@@ -1,7 +1,8 @@
+import type { DrillItem } from '../../../core/types'
+
 /** Dummy deck for the UI prototype. Real curated decks for 7 languages come in the Implementation stage. */
 
-export interface DemoCard {
-  id: string
+export interface DemoCard extends DrillItem {
   /** BCP-47 locale used for Web Speech. */
   locale: 'en-US' | 'es-ES' | 'fr-FR' | 'de-DE' | 'ja-JP' | 'ko-KR' | 'zh-CN'
   languageLabel: string
@@ -21,6 +22,7 @@ export const DEMO_DECK: readonly DemoCard[] = [
     locale: 'ja-JP',
     languageLabel: 'Japanese',
     topic: 'Core Essentials',
+    tier: 1,
     term: '水',
     reading: 'mizu',
     meaning: 'water',
@@ -33,6 +35,7 @@ export const DEMO_DECK: readonly DemoCard[] = [
     locale: 'es-ES',
     languageLabel: 'Spanish',
     topic: 'Travel & Daily',
+    tier: 1,
     term: 'la manzana',
     meaning: 'apple',
     example: 'Quiero una manzana roja.',
@@ -44,6 +47,7 @@ export const DEMO_DECK: readonly DemoCard[] = [
     locale: 'de-DE',
     languageLabel: 'German',
     topic: 'Core Essentials',
+    tier: 1,
     term: 'der Hund',
     meaning: 'dog',
     example: 'Der Hund schläft.',
@@ -55,6 +59,7 @@ export const DEMO_DECK: readonly DemoCard[] = [
     locale: 'zh-CN',
     languageLabel: 'Mandarin',
     topic: 'Core Essentials',
+    tier: 1,
     term: '谢谢',
     reading: 'xièxie',
     meaning: 'thank you',

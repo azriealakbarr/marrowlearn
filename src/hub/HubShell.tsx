@@ -8,8 +8,8 @@ const STORAGE_KEY = 'marrowlearn:hub:activeApp'
 
 function readInitialAppId(): string {
   const saved = localStorage.getItem(STORAGE_KEY)
-  const match = APP_REGISTRY.find((p) => p.manifest.id === saved)
-  return (match ?? APP_REGISTRY[0]).manifest.id
+  const match = APP_REGISTRY.find((p) => p.manifest.appId === saved)
+  return (match ?? APP_REGISTRY[0]).manifest.appId
 }
 
 function themeVars(theme: AppTheme): CSSProperties {
@@ -23,7 +23,7 @@ function themeVars(theme: AppTheme): CSSProperties {
 export function HubShell() {
   const [activeId, setActiveId] = useState(readInitialAppId)
   const online = useOnlineStatus()
-  const active = APP_REGISTRY.find((p) => p.manifest.id === activeId) ?? APP_REGISTRY[0]
+  const active = APP_REGISTRY.find((p) => p.manifest.appId === activeId) ?? APP_REGISTRY[0]
   const ActiveIcon = active.manifest.icon
 
   useEffect(() => {
@@ -63,14 +63,14 @@ export function HubShell() {
       <main className="relative min-h-0 flex-1">
         {APP_REGISTRY.map(({ manifest, Screen }) => (
           <section
-            key={manifest.id}
-            id={`app-${manifest.id}`}
+            key={manifest.appId}
+            id={`app-${manifest.appId}`}
             role="tabpanel"
             aria-label={manifest.name}
-            hidden={manifest.id !== activeId}
+            hidden={manifest.appId !== activeId}
             className="h-full"
           >
-            <Screen active={manifest.id === activeId} />
+            <Screen active={manifest.appId === activeId} />
           </section>
         ))}
       </main>
@@ -80,17 +80,17 @@ export function HubShell() {
         <div className="flex gap-2 rounded-2xl bg-white/5 p-1" role="tablist">
           {APP_REGISTRY.map(({ manifest }) => {
             const Icon = manifest.icon
-            const selected = manifest.id === activeId
+            const selected = manifest.appId === activeId
             return (
               <button
-                key={manifest.id}
+                key={manifest.appId}
                 type="button"
                 role="tab"
                 aria-selected={selected}
-                aria-controls={`app-${manifest.id}`}
+                aria-controls={`app-${manifest.appId}`}
                 // Don't keep focus on the tab, so Enter on a hardware keyboard goes to the app (e.g. MentalPulse submit).
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => switchTo(manifest.id)}
+                onClick={() => switchTo(manifest.appId)}
                 style={selected ? themeVars(manifest.theme) : undefined}
                 className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors ${
                   selected ? 'bg-(--accent) text-white shadow' : 'text-slate-400 active:bg-white/10'
