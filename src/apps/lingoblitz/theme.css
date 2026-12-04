@@ -1,0 +1,47 @@
+/* LingoBlitz palette: dark-slate polyglot theme. Imported by src/index.css. */
+@theme {
+  --color-lb-canvas: #121820;
+  --color-lb-surface: #1e2a34;
+  --color-lb-surface-2: #24323e;
+  --color-lb-border: #334554;
+  --color-lb-yellow: #ffe600;
+  --color-lb-cyan: #00e5ff;
+  --color-lb-coral: #ff5e5b;
+  --color-lb-emerald: #10b981;
+  --color-lb-text: #f8fafc;
+  --color-lb-muted: #94a3b8;
+  --color-lb-ink: #0f172a;
+
+  --animate-sheet-up: sheet-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-pulse-ring: pulse-ring 1.3s ease-out infinite;
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    100% {
+      transform: scale(1.35);
+      opacity: 0;
+    }
+  }
+}

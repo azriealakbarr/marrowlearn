@@ -1,5 +1,5 @@
-import { Languages } from 'lucide-react'
 import { definePlugin } from '../../core/definePlugin'
+import { LingoBlitzEmblem, LingoBlitzWordmark } from './components/Brand'
 import { APP_ID, MODES } from './config'
 import { lingoBlitzHints } from './hints'
 import { LingoBlitzRenderer } from './renderer'
@@ -12,11 +12,15 @@ export const lingoBlitzPlugin = definePlugin({
     appId: APP_ID,
     name: 'LingoBlitz',
     tagline: '7 languages · 4 drills',
-    icon: Languages,
+    icon: LingoBlitzEmblem,
+    wordmark: LingoBlitzWordmark,
+    // Keep in sync with the palette in ./theme.css.
     theme: {
-      accent: '#8b5cf6',
-      accentSoft: 'rgb(139 92 246 / 0.16)',
-      accentText: '#c4b5fd',
+      accent: '#00E5FF',
+      accentSoft: 'rgb(0 229 255 / 0.14)',
+      accentText: '#00E5FF',
+      onAccent: '#0F172A',
+      canvas: '#121820',
     },
   },
   modes: MODES,
@@ -24,5 +28,6 @@ export const lingoBlitzPlugin = definePlugin({
   validator: lingoBlitzValidator,
   hints: lingoBlitzHints,
   Renderer: LingoBlitzRenderer,
+  // Every item sets its own `targetLatencyMs`, so no scheduler override is needed.
   Screen: LingoBlitzScreen,
 })
