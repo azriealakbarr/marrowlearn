@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
-import { LANGUAGE_NAMES, type LanguageCode } from '../languages'
+import { LANGUAGES } from '../data/languages'
+import type { LanguageCode } from '../data/types'
 
 interface LanguageFlagProps {
   code: LanguageCode
@@ -18,7 +19,7 @@ interface LanguageFlagProps {
  */
 export function LanguageFlag({ code, size = 28, showCode = false, decorative = false, className = '' }: LanguageFlagProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
-  const name = LANGUAGE_NAMES[code]
+  const name = LANGUAGES[code].label
   const { viewBox, art } = FLAGS[code](`lbf-${uid}`)
 
   return (
