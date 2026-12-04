@@ -1,38 +1,103 @@
-import type { AnswerFormat } from './data/demoProblems'
+import type { AnswerValidator, ValidationResult } from './contract'
+import { SAMPLE_POINTS, complexity, equivalent, evaluateExact, evaluateFloat, isFactoredForm } from './math/evaluate'
+import { normalizeInput, parseExpression, type Node } from './math/parser'
+import { MathDomainError } from './math/rational'
+import type { AnswerForm, AnswerFormat, KeypadMode, MathProblem } from './types'
 
-const DECIMAL = /^-?\d+(\.\d+)?$/
-const FRACTION = /^(-?\d+)\/(\d+)$/
-const PERCENT = /^(-?\d+(\.\d+)?)%$/
-const EPSILON = 1e-9
+/** Literals the numeric keypad can produce: 12, -0.5, 3/8, 37.5% (a trailing "." is tolerated). */
+const NUMERIC_LITERAL = /^-?(\d+(\.\d*)?|\.\d+)(\/\d+|%)?$/
 
-/**
- * Parses keypad input into a number in the problem's unit.
- * Returns null for malformed input (e.g. "1/0", "3..2", "%").
- * - number format: "0.9", "9/10" and "90%" all resolve to 0.9.
- * - percent format: a bare number is already a percent, so "37.5", "37.5%" and "3/8" all resolve to 37.5.
- */
-export function parseAnswer(raw: string, format: AnswerFormat): number | null {
-  const input = raw.trim()
-  const scale = format === 'percent' ? 100 : 1
-
-  const pct = PERCENT.exec(input)
-  if (pct) return format === 'percent' ? Number(pct[1]) : Number(pct[1]) / 100
-
-  const frac = FRACTION.exec(input)
-  if (frac) {
-    const den = Number(frac[2])
-    return den === 0 ? null : (Number(frac[1]) / den) * scale
-  }
-
-  if (DECIMAL.test(input)) return Number(input)
-  return null
+const ANSWER_FORMS: Record<AnswerForm, { pattern: RegExp; message: string }> = {
+  percent: { pattern: /^-?(\d+(\.\d*)?|\.\d+)%?$/, message: 'Equivalent, but give it as a percent.' },
+  fraction: { pattern: /^-?\d+(\/\d+)?$/, message: 'Equivalent, but give it as a fraction (a/b).' },
 }
 
-export type CheckResult = 'correct' | 'wrong' | 'invalid'
+export const FORMAT_MESSAGE: Record<KeypadMode, string> = {
+  numeric: 'Invalid format (e.g. 12, 0.5, 3/4, 25%).',
+  algebraic: 'Invalid expression (e.g. 2^10, √5+√3, x^(5/6), (x+3)(x-3)).',
+}
 
-/** Equivalence check: any fraction/decimal/percent form with the same value is accepted. */
-export function checkAnswer(raw: string, format: AnswerFormat, expected: number): CheckResult {
-  const value = parseAnswer(raw, format)
-  if (value === null) return 'invalid'
-  return Math.abs(value - expected) < EPSILON * Math.max(1, Math.abs(expected)) ? 'correct' : 'wrong'
+/** The subset of a problem the validator needs (keeps tests and callers light). */
+export type ValidationTarget = Pick<MathProblem, 'answer' | 'format' | 'keypad' | 'requireFactored' | 'answerForm'>
+
+/** Percent format: a bare number means a percent, so "37.5" is read as 37.5%. */
+function applyFormat(node: Node, format: AnswerFormat): Node {
+  if (format !== 'percent') return node
+  const bare = node.type === 'neg' ? node.arg : node
+  if (bare.type !== 'num') return node
+  const scaled: Node = { type: 'pct', arg: bare }
+  return node.type === 'neg' ? { type: 'neg', arg: scaled } : scaled
+}
+
+/** Exactly evaluable, or finite at every sample point (throws MathDomainError when undefined). */
+function isEvaluable(node: Node): boolean {
+  if (evaluateExact(node)) return true
+  return SAMPLE_POINTS.every((point) => Number.isFinite(evaluateFloat(node, point)))
+}
+
+const canonicalCache = new Map<string, Node>()
+
+function parseCanonical(answer: string): Node {
+  let node = canonicalCache.get(answer)
+  if (!node) {
+    node = parseExpression(answer)
+    if (canonicalCache.size >= 256) canonicalCache.clear()
+    canonicalCache.set(answer, node)
+  }
+  return node
+}
+
+/**
+ * Checks a learner's answer by mathematical value. Never throws.
+ * - correct: equivalent and at least as simplified as the canonical answer
+ * - unsimplified: equivalent, but not in the required/simplest form
+ * - wrong: a valid value that differs
+ * - invalid: unparseable or undefined (division by zero, √ of a negative, too large)
+ */
+export function validateAnswer(target: ValidationTarget, raw: string): ValidationResult {
+  const text = normalizeInput(raw)
+  const invalid: ValidationResult = { status: 'invalid', message: FORMAT_MESSAGE[target.keypad] }
+  if (text === '') return invalid
+  if (target.keypad === 'numeric' && !NUMERIC_LITERAL.test(text)) return invalid
+
+  let input: Node
+  try {
+    input = parseExpression(text.endsWith('.') ? text.slice(0, -1) : text)
+  } catch {
+    return invalid
+  }
+
+  const canonical = parseCanonical(target.answer)
+  // The canonical answer of a percent problem is written with "%", so it is never a bare number.
+  const value = applyFormat(input, target.format)
+
+  let same: boolean
+  try {
+    if (!isEvaluable(value)) return { status: 'invalid', message: 'Too large or undefined to evaluate.' }
+    same = equivalent(value, canonical)
+  } catch (error) {
+    if (error instanceof MathDomainError) {
+      return { status: 'invalid', message: 'Undefined: division by zero or root of a negative number.' }
+    }
+    return invalid
+  }
+  if (!same) return { status: 'wrong' }
+
+  if (target.answerForm && !ANSWER_FORMS[target.answerForm].pattern.test(text)) {
+    return { status: 'unsimplified', message: ANSWER_FORMS[target.answerForm].message }
+  }
+  if (target.requireFactored) {
+    // Factored form is the required shape, so (x+7)(x+7) is as good as (x+7)^2.
+    return isFactoredForm(input)
+      ? { status: 'correct' }
+      : { status: 'unsimplified', message: 'Equivalent, but write it in factored form.' }
+  }
+  if (complexity(input) > complexity(canonical)) {
+    return { status: 'unsimplified', message: 'Equivalent, but simplify further.' }
+  }
+  return { status: 'correct' }
+}
+
+export const mentalPulseValidator: AnswerValidator<MathProblem> = {
+  validate: validateAnswer,
 }
