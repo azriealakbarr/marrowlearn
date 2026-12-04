@@ -1,6 +1,6 @@
-import { Calculator } from 'lucide-react'
 import { definePlugin } from '../../core/definePlugin'
 import type { AppManifest } from '../../core/types/plugin'
+import { MentalPulseEmblem, MentalPulseWordmark } from './brand'
 import { mentalPulseHints } from './hints'
 import { MentalPulseRenderer } from './renderer'
 import { MentalPulseScreen } from './Screen'
@@ -11,7 +11,8 @@ const manifest: AppManifest = {
   appId: 'mentalpulse',
   name: 'MentalPulse',
   tagline: '6 modules · mental math',
-  icon: Calculator,
+  icon: MentalPulseEmblem,
+  wordmark: MentalPulseWordmark,
   // Cyber HUD theme. Hub chrome renders white text on `accent`, so it uses Pulse Purple
   // (readable); Neon Blue is the in-app primary (see the mp-* tokens in index.css).
   theme: {
