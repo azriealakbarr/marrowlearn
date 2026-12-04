@@ -13,9 +13,16 @@ export interface AppTheme {
   accentSoft: string
   /** Readable accent tint for text on dark backgrounds. */
   accentText: string
+  /** Optional text color used on top of `accent` (default white). */
+  onAccent?: string
+  /** Optional app canvas background behind the Hub chrome and screen (default slate-950). */
+  canvas?: string
 }
 
 export type AppIcon = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
+
+/** Optional branded rendering of the app name, shown by the Hub instead of plain `name` text. */
+export type AppWordmark = ComponentType<{ className?: string }>
 
 export interface AppManifest {
   /** Lowercase slug (`^[a-z0-9][a-z0-9-]{0,63}$`); also names the app's IndexedDB database. */
@@ -23,6 +30,8 @@ export interface AppManifest {
   name: string
   tagline: string
   icon: AppIcon
+  /** Optional; the Hub keeps `name` as the accessible label. */
+  wordmark?: AppWordmark
   theme: AppTheme
 }
 

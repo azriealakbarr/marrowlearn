@@ -1,5 +1,5 @@
-import { Languages } from 'lucide-react'
 import { definePlugin } from '../../core/definePlugin'
+import { LingoBlitzEmblem, LingoBlitzWordmark } from './components/Brand'
 import { LingoBlitzRenderer } from './renderer'
 import { LingoBlitzScreen } from './Screen'
 import { lingoBlitzSource } from './source'
@@ -10,11 +10,15 @@ export const lingoBlitzPlugin = definePlugin({
     appId: 'lingoblitz',
     name: 'LingoBlitz',
     tagline: '7 languages · flashcards',
-    icon: Languages,
+    icon: LingoBlitzEmblem,
+    wordmark: LingoBlitzWordmark,
+    // Keep in sync with the palette in ./theme.css.
     theme: {
-      accent: '#8b5cf6',
-      accentSoft: 'rgb(139 92 246 / 0.16)',
-      accentText: '#c4b5fd',
+      accent: '#00E5FF',
+      accentSoft: 'rgb(0 229 255 / 0.14)',
+      accentText: '#00E5FF',
+      onAccent: '#0F172A',
+      canvas: '#121820',
     },
   },
   modes: {
