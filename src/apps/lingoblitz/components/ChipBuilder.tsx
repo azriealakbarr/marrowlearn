@@ -35,19 +35,19 @@ export function ChipBuilder({ pool, picked, onChange, phase, answerTokens, large
     <div className="flex flex-col gap-3">
       {/* Assembled answer */}
       <div
-        className="flex min-h-16 flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-slate-900 p-2"
+        className="flex min-h-16 flex-wrap items-center gap-2 rounded-2xl border border-lb-cyan/35 bg-lb-canvas/60 p-2 shadow-[inset_0_0_12px_rgba(0,229,255,0.08)]"
         aria-label="Your answer"
         aria-live="polite"
       >
-        {picked.length === 0 && <span className="px-2 text-sm text-slate-500">Tap the chips below in order</span>}
+        {picked.length === 0 && <span className="px-2 text-sm text-lb-muted">Tap the chips below in order</span>}
         {picked.map((poolIndex, position) => {
           const token = pool[poolIndex]
           const right = normalizeStrict(token) === normalizeStrict(answerTokens[position] ?? '')
           const tone = feedback
             ? right
-              ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/60'
-              : 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-400/60'
-            : 'bg-(--accent-soft) text-(--accent-text)'
+              ? 'border-lb-emerald bg-lb-emerald/15 text-lb-emerald'
+              : 'border-lb-coral bg-lb-coral/15 text-lb-coral'
+            : 'border-lb-cyan/60 bg-lb-cyan/10 text-lb-cyan'
           return (
             <button
               key={`${poolIndex}-${position}`}
@@ -55,7 +55,7 @@ export function ChipBuilder({ pool, picked, onChange, phase, answerTokens, large
               disabled={feedback}
               onClick={() => remove(position)}
               aria-label={feedback ? `${token}, ${right ? 'correct' : 'wrong'}` : `Remove ${token}`}
-              className={`min-h-11 animate-pop rounded-xl px-3 font-medium ${chipText} ${tone}`}
+              className={`min-h-11 animate-pop rounded-xl border px-3 font-semibold ${chipText} ${tone}`}
             >
               {token}
             </button>
@@ -66,7 +66,7 @@ export function ChipBuilder({ pool, picked, onChange, phase, answerTokens, large
             type="button"
             onClick={() => onChange([])}
             aria-label="Clear answer"
-            className="ml-auto flex size-11 items-center justify-center rounded-xl text-slate-400 active:bg-white/10"
+            className="ml-auto flex size-11 items-center justify-center rounded-full text-lb-muted hover:text-lb-text active:bg-white/5"
           >
             <Delete className="size-5" aria-hidden />
           </button>
@@ -84,8 +84,10 @@ export function ChipBuilder({ pool, picked, onChange, phase, answerTokens, large
                 type="button"
                 disabled={used}
                 onClick={() => add(index)}
-                className={`min-h-12 min-w-12 rounded-xl border px-3 font-medium transition-opacity ${chipText} ${
-                  used ? 'border-white/5 text-transparent' : 'border-white/15 bg-white/5 text-slate-100 active:bg-white/10'
+                className={`min-h-12 min-w-12 rounded-xl border px-3 font-semibold transition-opacity ${chipText} ${
+                  used
+                    ? 'border-lb-border/40 text-transparent'
+                    : 'border-lb-border bg-lb-surface-2 text-lb-text active:border-lb-cyan/60 active:bg-lb-cyan/10'
                 }`}
               >
                 {token}

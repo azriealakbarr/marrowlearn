@@ -1,6 +1,7 @@
 import { Shuffle } from 'lucide-react'
 import { LANGUAGES } from '../data/languages'
 import type { LanguageCode } from '../data/types'
+import { LanguageFlag } from './LanguageFlag'
 
 interface LanguageBadgeProps {
   lang: LanguageCode
@@ -16,23 +17,25 @@ export function LanguageBadge({ lang, switchedFrom, prominent }: LanguageBadgePr
   return (
     <div className="flex min-w-0 items-center gap-1.5">
       <span
-        className={`flex items-center gap-1.5 rounded-full font-semibold ${
-          prominent ? 'bg-(--accent) px-3 py-1 text-sm text-white' : 'bg-white/5 px-2.5 py-1 text-xs text-slate-300'
+        className={`flex items-center gap-1.5 rounded-full border font-semibold ${
+          prominent
+            ? 'border-lb-cyan/60 bg-lb-cyan/10 py-0.5 pr-3 pl-0.5 text-sm text-lb-text shadow-[0_0_12px_rgba(0,229,255,0.2)]'
+            : 'border-lb-border bg-lb-surface-2 py-0.5 pr-2.5 pl-0.5 text-xs text-lb-text'
         }`}
       >
-        <span aria-hidden>{info.flag}</span>
+        <LanguageFlag code={lang} size={prominent ? 24 : 20} decorative />
         <span className="tracking-wide">{lang.toUpperCase()}</span>
-        <span className={prominent ? '' : 'sr-only'}>· {info.label}</span>
+        <span className={prominent ? 'text-lb-muted' : 'sr-only'}>· {info.label}</span>
       </span>
       {switchedFrom && (
         <span
           key={`${switchedFrom}-${lang}`}
-          className="flex animate-pop items-center gap-1 rounded-full bg-amber-400/15 px-2 py-1 text-[11px] font-medium text-amber-300"
+          className="flex animate-pop items-center gap-1 rounded-full border border-lb-yellow/40 bg-lb-yellow/10 py-0.5 pr-2 pl-1.5 text-[11px] font-semibold text-lb-yellow"
         >
           <Shuffle className="size-3" aria-hidden />
-          <span>
-            Switched from <span aria-hidden>{LANGUAGES[switchedFrom].flag}</span> {switchedFrom.toUpperCase()}
-          </span>
+          <span>Switched from</span>
+          <LanguageFlag code={switchedFrom} size={14} decorative />
+          <span>{switchedFrom.toUpperCase()}</span>
         </span>
       )}
     </div>

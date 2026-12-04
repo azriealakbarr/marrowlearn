@@ -26,7 +26,7 @@ export function ReadingLine({ children, level, systemName, onPeek, className = '
       <button
         type="button"
         onClick={onPeek}
-        className={`flex h-11 items-center gap-2 rounded-xl border border-dashed border-white/15 px-4 text-sm text-slate-400 active:bg-white/5 ${className}`}
+        className={`flex h-11 items-center gap-2 rounded-xl border border-dashed border-lb-border px-4 text-sm text-lb-muted active:bg-white/5 ${className}`}
       >
         <Eye className="size-4" aria-hidden /> Peek {systemName}
       </button>
@@ -43,7 +43,7 @@ export function ReadingLine({ children, level, systemName, onPeek, className = '
   )
 
   if (level === 'full' || !onPeek) {
-    return <p className={`text-lg font-medium text-(--accent-text) ${className}`}>{text}</p>
+    return <p className={`text-lg font-medium text-lb-cyan ${className}`}>{text}</p>
   }
 
   return (
@@ -51,7 +51,7 @@ export function ReadingLine({ children, level, systemName, onPeek, className = '
       type="button"
       onClick={onPeek}
       aria-label={`Peek ${systemName}`}
-      className={`min-h-11 rounded-xl px-3 text-lg font-medium text-(--accent-text) active:bg-white/5 ${className}`}
+      className={`min-h-11 rounded-xl px-3 text-lg font-medium text-lb-cyan active:bg-white/5 ${className}`}
     >
       {text}
     </button>

@@ -148,106 +148,123 @@ function ItemView({ item, phase, result, latencyMs, hints, active, onSubmit, onR
   const hintLabel = modality === 'listening' ? 'Show transcript' : readingHint ? `Peek ${info.romanization}` : 'Hint'
   const showHintText = hint && !(hint.label === READING_HINT && inlineReading)
 
+  const meta = (
+    <div className="flex items-center justify-between gap-2">
+      <LanguageBadge lang={lang} switchedFrom={feedback ? null : ctx.switchedFrom} prominent={ctx.polyglot} />
+      <span className="min-w-0 truncate text-right text-[11px] font-semibold tracking-wide text-lb-muted uppercase">
+        <span className="text-lb-cyan">{MODALITY_LABELS[modality]}</span> · {packLabel(item.pack)}
+      </span>
+    </div>
+  )
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      {/* Item header */}
-      <div className="flex items-center justify-between gap-2">
-        <LanguageBadge lang={lang} switchedFrom={feedback ? null : ctx.switchedFrom} prominent={ctx.polyglot} />
-        <span className="shrink-0 text-right text-[11px] font-medium tracking-wide text-slate-400 uppercase">
-          {MODALITY_LABELS[modality]} · {packLabel(item.pack)}
-        </span>
-      </div>
-
-      {/* Question or feedback (scrolls if long) */}
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {feedback ? (
-          <FeedbackPanel
-            item={item}
-            result={result}
-            given={result?.status === 'correct' ? null : given}
-            latencyMs={latencyMs}
-            active={active}
-          />
-        ) : (
-          <div className="flex min-h-full flex-col items-center justify-center gap-3 py-2 text-center">
-            <p className="text-xs font-medium tracking-wide text-slate-400 uppercase">
-              {modality === 'recall' ? PROMPTS.recall(info.label) : PROMPTS[modality]}
-            </p>
-
-            {modality === 'recognition' && (
-              <>
-                <p className={`${termSize(entry.term)} leading-tight font-bold break-words text-white`} lang={info.locale}>
-                  {entry.term}
-                </p>
-                {inlineReading && (
-                  <ReadingLine level={level} systemName={info.romanization ?? 'reading'} onPeek={peek}>
-                    {entry.reading}
-                  </ReadingLine>
-                )}
-              </>
-            )}
-
-            {modality === 'listening' && (
-              <div className="flex w-full flex-col items-center gap-3">
-                <AudioControls
-                  text={entry.term}
-                  locale={info.locale}
-                  languageLabel={info.label}
-                  active={active}
-                  autoPlay
-                  size="lg"
-                />
-                {hint && (
-                  <p className="text-3xl font-bold text-white" lang={info.locale}>
-                    {entry.term}
-                    {entry.reading && <span className="ml-2 text-lg text-(--accent-text)">{entry.reading}</span>}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {modality === 'cloze' && item.cloze && (
-              <>
-                <p className="text-2xl leading-relaxed font-semibold text-white" lang={info.locale}>
-                  {item.cloze.before}
-                  <span
-                    className={`mx-0.5 inline-block min-w-16 rounded-lg border-b-2 px-1.5 ${
-                      picked ? 'border-(--accent) bg-(--accent-soft) text-(--accent-text)' : 'border-slate-500 text-slate-500'
-                    }`}
-                  >
-                    {picked ?? '\u00a0'}
-                  </span>
-                  {item.cloze.after}
-                </p>
-                {inlineReading && item.readingCloze && (
-                  <ReadingLine level={level} systemName={info.romanization ?? 'reading'} onPeek={peek} className="text-base">
-                    {item.readingCloze.before}
-                    <span className="mx-0.5">＿＿</span>
-                    {item.readingCloze.after}
-                  </ReadingLine>
-                )}
-                <p className="text-sm text-slate-400">{entry.exampleMeaning}</p>
-              </>
-            )}
-
-            {modality === 'recall' && (
-              <>
-                <p className="text-3xl leading-tight font-bold text-white">{entry.meaning}</p>
-                <p className="text-xs text-slate-500 capitalize">{entry.kind}</p>
-              </>
-            )}
-
-            {showHintText && (
-              <p className="flex max-w-full items-start gap-2 rounded-xl bg-amber-400/10 px-3 py-2 text-left text-sm text-amber-200">
-                <Lightbulb className="mt-0.5 size-4 shrink-0" aria-hidden />
-                <span>
-                  <span className="font-semibold">{hint.label === READING_HINT ? info.romanization : hint.label}:</span> {hint.text}
-                </span>
-              </p>
-            )}
+      {/* Question card (stacked deck) or feedback; both scroll if long */}
+      {feedback ? (
+        <div className="flex min-h-0 flex-1 flex-col gap-3">
+          {meta}
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <FeedbackPanel
+              item={item}
+              result={result}
+              given={result?.status === 'correct' ? null : given}
+              latencyMs={latencyMs}
+              active={active}
+            />
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="relative min-h-0 flex-1 pb-3">
+          <div
+            aria-hidden
+            className="absolute inset-x-5 top-4 bottom-0 rotate-[2.5deg] rounded-3xl border border-lb-border/70 bg-lb-surface/60"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-x-2.5 top-2 bottom-1.5 -rotate-[1.5deg] rounded-3xl border border-lb-border bg-lb-surface"
+          />
+          <div className="relative flex h-full flex-col gap-2 overflow-y-auto rounded-3xl border border-lb-cyan/35 bg-linear-to-b from-lb-surface-2 to-lb-surface p-4 shadow-[0_0_24px_rgba(0,229,255,0.12)]">
+            {meta}
+            <div className="my-auto flex flex-col items-center gap-3 py-2 text-center">
+              <p className="text-xs font-medium tracking-wide text-lb-muted uppercase">
+                {modality === 'recall' ? PROMPTS.recall(info.label) : PROMPTS[modality]}
+              </p>
+
+              {modality === 'recognition' && (
+                <>
+                  <p className={`${termSize(entry.term)} leading-tight font-bold break-words text-lb-text`} lang={info.locale}>
+                    {entry.term}
+                  </p>
+                  {inlineReading && (
+                    <ReadingLine level={level} systemName={info.romanization ?? 'reading'} onPeek={peek}>
+                      {entry.reading}
+                    </ReadingLine>
+                  )}
+                </>
+              )}
+
+              {modality === 'listening' && (
+                <div className="flex w-full flex-col items-center gap-3">
+                  <AudioControls
+                    text={entry.term}
+                    locale={info.locale}
+                    languageLabel={info.label}
+                    active={active}
+                    autoPlay
+                    size="lg"
+                  />
+                  {hint && (
+                    <p className="text-3xl font-bold text-lb-text" lang={info.locale}>
+                      {entry.term}
+                      {entry.reading && <span className="ml-2 text-lg text-lb-cyan">{entry.reading}</span>}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {modality === 'cloze' && item.cloze && (
+                <>
+                  <p className="text-2xl leading-relaxed font-semibold text-lb-text" lang={info.locale}>
+                    {item.cloze.before}
+                    <span
+                      className={`mx-0.5 inline-block min-w-16 rounded-lg border-b-2 px-1.5 ${
+                        picked ? 'border-lb-cyan bg-lb-cyan/10 text-lb-cyan' : 'border-lb-muted text-lb-muted/70'
+                      }`}
+                    >
+                      {picked ?? '\u00a0'}
+                    </span>
+                    {item.cloze.after}
+                  </p>
+                  {inlineReading && item.readingCloze && (
+                    <ReadingLine level={level} systemName={info.romanization ?? 'reading'} onPeek={peek} className="text-base">
+                      {item.readingCloze.before}
+                      <span className="mx-0.5">＿＿</span>
+                      {item.readingCloze.after}
+                    </ReadingLine>
+                  )}
+                  <p className="text-sm text-lb-muted">{entry.exampleMeaning}</p>
+                </>
+              )}
+
+              {modality === 'recall' && (
+                <>
+                  <p className="text-3xl leading-tight font-bold text-lb-text">{entry.meaning}</p>
+                  <p className="text-xs text-lb-muted/70 capitalize">{entry.kind}</p>
+                </>
+              )}
+
+              {showHintText && (
+                <p className="flex max-w-full items-start gap-2 rounded-2xl border border-lb-yellow/40 bg-lb-yellow/10 px-3 py-2 text-left text-sm text-lb-text">
+                  <Lightbulb className="mt-0.5 size-4 shrink-0 text-lb-yellow" aria-hidden />
+                  <span>
+                    <span className="font-semibold text-lb-yellow">{hint.label === READING_HINT ? info.romanization : hint.label}:</span> {hint.text}
+                  </span>
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Thumb zone */}
       {feedback ? (
@@ -258,7 +275,7 @@ function ItemView({ item, phase, result, latencyMs, hints, active, onSubmit, onR
           <button
             type="button"
             onClick={onNext}
-            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-(--accent) text-lg font-semibold text-white active:scale-[0.98]"
+            className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-lb-cyan text-lg font-bold text-lb-ink shadow-[0_0_20px_rgba(0,229,255,0.25)] active:scale-[0.98]"
           >
             Next <ArrowRight className="size-5" aria-hidden />
           </button>
@@ -266,7 +283,7 @@ function ItemView({ item, phase, result, latencyMs, hints, active, onSubmit, onR
       ) : (
         <div className="flex flex-col gap-2">
           {result?.status === 'invalid' && result.feedback && (
-            <p className="text-center text-sm text-amber-300" role="alert">
+            <p className="text-center text-sm font-medium text-lb-yellow" role="alert">
               {result.feedback}
             </p>
           )}
@@ -297,7 +314,7 @@ function ItemView({ item, phase, result, latencyMs, hints, active, onSubmit, onR
                   enterKeyHint="done"
                   aria-label={`Answer in ${info.label}`}
                   placeholder={cjk ? `${info.script} or ${info.romanization}` : `Type in ${info.label}`}
-                  className="h-14 min-w-0 flex-1 rounded-2xl border border-white/10 bg-slate-900 px-4 text-lg text-white outline-none placeholder:text-slate-500 focus:border-(--accent)"
+                  className="h-14 min-w-0 flex-1 rounded-full border border-lb-border bg-lb-surface-2 px-5 text-lg text-lb-text outline-none placeholder:text-lb-muted/70 focus:border-lb-cyan focus:shadow-[0_0_14px_rgba(0,229,255,0.25)]"
                 />
               </form>
             ) : (
@@ -317,7 +334,7 @@ function ItemView({ item, phase, result, latencyMs, hints, active, onSubmit, onR
                 type="button"
                 onClick={onRevealHint}
                 disabled={!hints.canReveal}
-                className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-amber-400/10 px-2 text-sm font-semibold text-amber-200 active:bg-amber-400/20 disabled:opacity-40"
+                className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-lb-yellow/40 bg-lb-surface-2 px-2 text-sm font-bold text-lb-yellow active:bg-lb-yellow/15 disabled:opacity-40"
               >
                 <Lightbulb className="size-4" aria-hidden />
                 {hintLabel}
@@ -328,7 +345,7 @@ function ItemView({ item, phase, result, latencyMs, hints, active, onSubmit, onR
                 type="button"
                 onClick={() => setTyping((t) => !t)}
                 aria-label={typing ? 'Use word chips' : 'Type the answer instead'}
-                className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/5 text-slate-300 active:bg-white/10"
+                className="flex size-12 shrink-0 items-center justify-center rounded-full border border-lb-border bg-lb-surface-2 text-lb-muted hover:text-lb-text active:scale-95"
               >
                 {typing ? <Grid2x2 className="size-5" aria-hidden /> : <Keyboard className="size-5" aria-hidden />}
               </button>
@@ -336,7 +353,7 @@ function ItemView({ item, phase, result, latencyMs, hints, active, onSubmit, onR
             <button
               type="button"
               onClick={() => submit({ kind: 'skip' }, null)}
-              className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-white/5 px-2 text-sm font-semibold text-slate-300 active:bg-white/10"
+              className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-lb-border bg-lb-surface-2 px-2 text-sm font-bold text-lb-muted hover:text-lb-text active:scale-[0.98]"
             >
               <SkipForward className="size-4" aria-hidden /> Skip
             </button>
@@ -345,7 +362,7 @@ function ItemView({ item, phase, result, latencyMs, hints, active, onSubmit, onR
                 type="button"
                 onClick={check}
                 disabled={!canCheck}
-                className="flex h-12 flex-[1.4] items-center justify-center gap-1.5 rounded-2xl bg-(--accent) px-2 text-sm font-semibold text-white active:scale-[0.98] disabled:opacity-40"
+                className="flex h-12 flex-[1.4] items-center justify-center gap-1.5 rounded-full bg-lb-cyan px-2 text-sm font-bold text-lb-ink shadow-[0_0_16px_rgba(0,229,255,0.25)] active:scale-[0.98] disabled:opacity-40 disabled:shadow-none"
               >
                 <Check className="size-4" aria-hidden /> Check
               </button>
