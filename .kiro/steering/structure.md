@@ -32,11 +32,16 @@ src/
   apps/
     lingoblitz/      # App 1: 7-language adaptive polyglot trainer
       plugin.ts      # MarrowAppPlugin registration
-      data/          # Curated decks for EN, ES, FR, DE, JA, KO, ZH + cloze & grammar notes
-      source.ts      # Multi-language & Polyglot Mix DrillSource
-      speech.ts      # Web Speech API helper (0.75x / 1.0x + fallback)
-      renderer.tsx   # InteractionRenderer: swipe card, Listening, Word-Chip Cloze, Reverse Recall UI + Auto-Fade CJK
-      Screen.tsx     # Main component mounted by the Hub (drives sessions through the renderer)
+      data/          # Curated decks for EN, ES, FR, DE, JA, KO, ZH (28 entries each) + language/pack metadata
+      items.ts       # Entry × modality (Recognition, Listening, Cloze, Recall) → drill items with distractors
+      source.ts      # Multi-language & Polyglot Mix DrillSource (filters + round-robin interleave)
+      validator.ts   # Choice, word-chip and typed answers (accent/romanization/tone-tolerant)
+      hints.ts       # HintProvider: Peek romanization, transcript, example, grammar, starts-with
+      scaffold.ts    # Auto-Fade CJK romanization level from SM-2+ progress
+      speech.ts      # Web Speech API helper (voice picker, 0.75x / 1.0x, fallback status)
+      components/    # LanguageBadge, ReadingLine, AudioControls, ChoiceGrid, ChipBuilder, FeedbackPanel
+      renderer.tsx   # InteractionRenderer: the 4 drill modalities + Auto-Fade CJK
+      Screen.tsx     # Main component mounted by the Hub: setup, sessions via core controller, summary
     mentalpulse/     # App 2: 6-module procedural math & pattern trainer
       plugin.ts      # MarrowAppPlugin registration
       generators/    # 6 procedural generators (arithmetic, exponents, fractions, factoring, series/telescoping, factorials)
