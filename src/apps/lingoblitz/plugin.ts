@@ -1,5 +1,7 @@
 import { Languages } from 'lucide-react'
 import { definePlugin } from '../../core/definePlugin'
+import { APP_ID, MODES } from './config'
+import { lingoBlitzHints } from './hints'
 import { LingoBlitzRenderer } from './renderer'
 import { LingoBlitzScreen } from './Screen'
 import { lingoBlitzSource } from './source'
@@ -7,9 +9,9 @@ import { lingoBlitzValidator } from './validator'
 
 export const lingoBlitzPlugin = definePlugin({
   manifest: {
-    appId: 'lingoblitz',
+    appId: APP_ID,
     name: 'LingoBlitz',
-    tagline: '7 languages · flashcards',
+    tagline: '7 languages · 4 drills',
     icon: Languages,
     theme: {
       accent: '#8b5cf6',
@@ -17,15 +19,10 @@ export const lingoBlitzPlugin = definePlugin({
       accentText: '#c4b5fd',
     },
   },
-  modes: {
-    adaptive: { newPerSession: 10, reviewLimit: 100 },
-    practice: { itemCount: 20 },
-    blitz: { durationsSec: [60, 120, 180] },
-  },
+  modes: MODES,
   source: lingoBlitzSource,
   validator: lingoBlitzValidator,
+  hints: lingoBlitzHints,
   Renderer: LingoBlitzRenderer,
-  // Reading a card, flipping it and rating it takes longer than a typed answer.
-  scheduler: { targetLatencyMs: 15_000 },
   Screen: LingoBlitzScreen,
 })
