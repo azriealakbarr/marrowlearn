@@ -1,38 +1,38 @@
 # PRD v2 — MarrowLearn (Kiroween: Skeleton Crew)
 
-> **Flow Eksekusi:** **1. PRD (Finalisasi)** → 2. Prototipe → 3. Template → 4. Implementasi  
-> **Kategori Lomba:** Skeleton Crew (1 Lean Core Template + 2 Aplikasi Turunan Berbeda)  
-> **Tim & Stack:** Solo — TypeScript (strict), React, Vite, Tailwind CSS, 1 Mobile-First Responsive PWA Hub (100% Offline-First)
+> **Execution Flow:** **1. PRD (Finalized)** → 2. Prototype → 3. Template → 4. Implementation  
+> **Competition Category:** Skeleton Crew (1 Lean Core Template + 2 Distinct Derived Apps)  
+> **Team & Stack:** Solo — TypeScript (strict), React, Vite, Tailwind CSS, 1 Mobile-First Responsive PWA Hub (100% Offline-First)
 
 ---
 
-## 1. Visi & Masalah yang Diselesaikan
+## 1. Vision & Problem Statement
 
-### Masalah
-Membangun aplikasi *adaptive micro-learning* yang serius di mobile (offline-first, penjadwalan ulang pintar, multi-mode latihan, analitik kelemahan, dan kontrol satu tangan) membutuhkan infrastruktur engine yang rumit. Developer sering terjebak membangun ulang *scheduler*, *session state machine*, *persistence*, *telemetry*, dan *PWA shell* dari nol setiap kali berpindah domain belajar.
+### Problem
+Building a serious *adaptive micro-learning* app for mobile (offline-first, smart rescheduling, multiple practice modes, weakness analytics, and one-handed controls) requires complex engine infrastructure. Developers often end up rebuilding the *scheduler*, *session state machine*, *persistence*, *telemetry*, and *PWA shell* from scratch every time they move to a new learning domain.
 
-### Solusi — **MarrowLearn**
-**MarrowLearn** adalah *skeleton code template* PWA berbasis **TypeScript + React + Vite + Tailwind CSS** yang ramping secara kontrak tetapi cukup bertenaga untuk menopang aplikasi edukasi kompleks. Cukup dengan menyambungkan **`AppManifest`**, **`DrillSource`**, **`AnswerValidator`**, **`HintProvider`**, dan **`InteractionRenderer`**, developer dapat melahirkan aplikasi belajar yang sangat berbeda secara domain, struktur soal, maupun mekanik interaksi HP.
+### Solution — **MarrowLearn**
+**MarrowLearn** is a PWA *skeleton code template* built on **TypeScript + React + Vite + Tailwind CSS**. Its contract is lean, yet it is powerful enough to support complex educational apps. By plugging in an **`AppManifest`**, **`DrillSource`**, **`AnswerValidator`**, **`HintProvider`**, and **`InteractionRenderer`**, a developer can create learning apps that differ greatly in domain, item structure, and mobile interaction mechanics.
 
-### Pembuktian Versatilitas (2 Aplikasi Turunan Kompleks)
-| Aspek | App 1: **LingoBlitz** | App 2: **MentalPulse** |
+### Proof of Versatility (2 Complex Derived Apps)
+| Aspect | App 1: **LingoBlitz** | App 2: **MentalPulse** |
 | :--- | :--- | :--- |
-| **Domain** | 7 Bahasa (EN, ES, FR, DE, JA, KO, ZH) | Matematika Cepat & Pola Lanjutan (6 Modul) |
-| **Sumber Soal** | **Structured Multi-Language Deck** + Sentence/Cloze Templates | **Parametric Procedural Generators** + Step-by-Step Trick Generator |
-| **Modalitas Interaksi HP** | Swipe Card, Audio Listening (*Web Speech*), Tap-to-Assemble Word Chips, Reverse Recall | Context-Aware Custom Keypad (Numeric/Fraction/Percent & Algebraic Slot Input) |
-| **Sistem Adaptif** | Item-level SM-2+ + Auto-Fade Romanization/Pinyin + Polyglot Mix | Skill-Node Mastery (Tier 1–5) + Fluency Speed Rating + Equivalence Validator |
+| **Domain** | 7 Languages (EN, ES, FR, DE, JA, KO, ZH) | Fast Mental Math & Advanced Patterns (6 Modules) |
+| **Item Source** | **Structured Multi-Language Deck** + Sentence/Cloze Templates | **Parametric Procedural Generators** + Step-by-Step Trick Generator |
+| **Mobile Interaction Modalities** | Swipe Card, Audio Listening (*Web Speech*), Tap-to-Assemble Word Chips, Reverse Recall | Context-Aware Custom Keypad (Numeric/Fraction/Percent & Algebraic Slot Input) |
+| **Adaptive System** | Item-level SM-2+ + Auto-Fade Romanization/Pinyin + Polyglot Mix | Skill-Node Mastery (Tier 1–5) + Fluency Speed Rating + Equivalence Validator |
 
 ---
 
-## 2. Arsitektur: Core Skeleton vs Aplikasi Turunan
+## 2. Architecture: Core Skeleton vs Derived Apps
 
 ```mermaid
 flowchart TD
     Hub["1 PWA Hub Shell\n(App Switcher + Offline Cache + Installable Manifest)"]
     Core["MarrowLearn Core Engine\n(Adaptive SM-2+ Scheduler, Multi-Mode Session Runner,\nWeakness Remediation, Telemetry, IndexedDB Storage, Analytics)"]
     Contract["Plugin Contract\n(AppManifest, DrillSource, AnswerValidator,\nHintProvider, InteractionRenderer)"]
-    App1["App 1: LingoBlitz\n7 Bahasa + Multi-Modal Drills\n+ Web Speech + Script Scaffolding"]
-    App2["App 2: MentalPulse\n6 Modul Matematika Prosedural\n+ Smart Keypad + Equivalence Validator"]
+    App1["App 1: LingoBlitz\n7 Languages + Multi-Modal Drills\n+ Web Speech + Script Scaffolding"]
+    App2["App 2: MentalPulse\n6 Procedural Math Modules\n+ Smart Keypad + Equivalence Validator"]
 
     Hub --> Core
     Core --> Contract
@@ -40,35 +40,36 @@ flowchart TD
     Contract --> App2
 ```
 
-### A. Tanggung Jawab `src/core/` (Shared Engine)
+### A. Responsibilities of `src/core/` (Shared Engine)
 1. **Adaptive Scheduler Engine (SM-2+ & Skill Graph):**
-   * Mendukung pelacakan **item-level** (kosakata/kalimat) dan **skill-node level** (modul/tier matematika).
-   * **Smart Queue Composer:** Mencampur *due reviews* + *new items* + *weakness remediation* (topik dengan *error rate* tertinggi otomatis diprioritaskan).
-   * **Fluency & Mastery Scoring:** Menggabungkan akurasi, waktu respons (*response time ms*), penggunaan hint, dan *combo streak*.
+   * Supports both **item-level** tracking (vocabulary/sentences) and **skill-node level** tracking (math modules/tiers).
+   * **Smart Queue Composer:** Mixes *due reviews* + *new items* + *weakness remediation* (topics with the highest *error rate* are prioritized automatically).
+   * **Fluency & Mastery Scoring:** Combines accuracy, *response time ms*, hint usage, and *combo streak*.
 2. **Multi-Mode Session Engine:**
-   * State machine generik: `setup` → `active` → `hint` → `feedback` → `summary`.
-   * Mendukung 4 mode bawaan untuk semua app:
-     * **Adaptive Drill:** Sesi terarah berbasis jadwal ulang & level.
-     * **Blitz (Time-Attack):** Kejar skor & kombo dalam batas waktu (60s / 120s / 180s).
-     * **Weakness Hunter:** Fokus menggempur item/skill dengan performa terburuk.
-     * **Boss Mix:** Ujian campuran lintas topik/bahasa tanpa *scaffolding*.
+   * Generic state machine: `setup` → `active` → `hint` → `feedback` → `summary`.
+   * Supports 4 built-in modes for every app:
+     * **Adaptive Drill:** Guided session based on the review schedule and level.
+     * **Blitz (Time-Attack):** Chase score & combo within a time limit (60s / 120s / 180s).
+     * **Weakness Hunter:** Focus on the items/skills with the worst performance.
+     * **Boss Mix:** Mixed exam across topics/languages without *scaffolding*.
 3. **Offline Persistence Layer (`IndexedDB` + JSON Backup):**
-   * Namespace terisolasi per `appId` (`lingoblitz`, `mentalpulse`).
-   * Menyimpan progress item/skill, riwayat sesi, *30-day activity heatmap*, *streak*, dan fitur **Export/Import JSON** (100% lokal).
+   * Isolated namespace per `appId` (`lingoblitz`, `mentalpulse`).
+   * Stores item/skill progress, session history, a *30-day activity heatmap*, *streak*, and an **Export/Import JSON** feature (100% local).
 4. **Mobile-First PWA Shell (Tailwind CSS):**
-   * *1 PWA Hub* dengan *quick switcher* di header/drawer agar juri cukup membuka 1 URL di HP.
-   * *Thumb-friendly layout*, *safe-area insets*, *haptic feedback* opsional, *offline badge*, dan *theme CSS variables* otomatis per app.
+   * *1 PWA Hub* with a *quick switcher* so judges only need to open 1 URL on their phone.
+   * *Thumb-friendly layout*, *safe-area insets*, optional *haptic feedback*, *offline badge*, and automatic per-app *theme CSS variables*.
 
-### B. Tanggung Jawab `src/apps/<appId>/` (Plugin Terisolasi)
-* Core **dilarang** meng-import file apa pun dari `src/apps/*` (aturan ini akan dijaga otomatis oleh **Kiro Agent Hook**).
-* Setiap app cukup mendaftarkan objek `MarrowAppPlugin` ke registry Hub.
+### B. Responsibilities of `src/apps/<appId>/` (Isolated Plugins)
+* Core is **forbidden** from importing any file from `src/apps/*` (this rule is enforced automatically by a **Kiro Agent Hook**).
+* Each app only needs to register a `MarrowAppPlugin` object in the Hub registry.
 
 ---
 
-## 3. Spesifikasi Detail Aplikasi Turunan
+## 3. Detailed Derived App Specifications
 
 ### App 1 — **LingoBlitz** (7-Language Adaptive Polyglot Trainer)
-* **7 Bahasa Didukung:**
+* **Base language:** English (all meanings, translations, prompts, and grammar notes are written in English).
+* **7 Supported Languages:**
   1. **English** (`en-US`)
   2. **Spanish** (`es-ES`)
   3. **French** (`fr-FR`)
@@ -76,50 +77,50 @@ flowchart TD
   5. **Japanese** (`ja-JP` — Kanji/Kana + Romaji)
   6. **Korean** (`ko-KR` — Hangul + Romanization)
   7. **Mandarin** (`zh-CN` — Hanzi + Pinyin + Tone)
-* **Sistem & Fitur Kompleks:**
-  1. **4 Modalitas Latihan dalam 1 Sesi:**
-     * *Flashcard Swipe & Flip* (nilai recall: Again / Hard / Good / Easy).
-     * *Listening Drill* (putar audio dulu via *Web Speech API* dengan opsi kecepatan **0.75× Slow** / **1.0× Normal**, lalu pilih arti/tulisan).
-     * *Sentence Cloze / Word-Chip Builder* (lengkapi kalimat atau susun potongan kata dengan *tap chips* satu tangan).
-     * *Reverse Recall* (Bahasa Indonesia/Inggris → Bahasa Target).
-  2. **Smart Script Scaffolding (Khusus JA, KO, ZH):**
-     * Toggle manual *Romaji / Romanization / Pinyin*, plus **Auto-Fade Scaffolding**: saat mastery sebuah kartu mencapai level tinggi, bacaan latin otomatis disembunyikan agar pengguna benar-benar membaca aksara asli.
+* **Complex Systems & Features:**
+  1. **4 Practice Modalities in 1 Session:**
+     * *Flashcard Swipe & Flip* (recall rating: Again / Hard / Good / Easy).
+     * *Listening Drill* (play audio first via the *Web Speech API* with a **0.75× Slow** / **1.0× Normal** speed option, then choose the meaning/spelling).
+     * *Sentence Cloze / Word-Chip Builder* (complete a sentence or assemble word pieces with one-handed *tap chips*).
+     * *Reverse Recall* (English → Target Language).
+  2. **Smart Script Scaffolding (JA, KO, ZH only):**
+     * Manual *Romaji / Romanization / Pinyin* toggle, plus **Auto-Fade Scaffolding**: once a card's mastery reaches a high level, the Latin reading is hidden automatically so the user truly reads the native script.
   3. **Grammar & Nuance Hint Drawer:**
-     * Setiap kartu membawa catatan singkat kontekstual (mis. artikel gender `der/die/das` di Jerman, `el/la` di Spanyol, `le/la` di Prancis, partikel Jepang/Korea, atau catatan nada Mandarin).
+     * Every card carries a short contextual note (e.g. German gender articles `der/die/das`, Spanish `el/la`, French `le/la`, Japanese/Korean particles, or Mandarin tone notes).
   4. **Topic Packs & Polyglot Mix:**
-     * Kategori terstruktur per bahasa (*Core Essentials*, *Verbs & Action*, *Travel & Daily*, *Numbers & Time*), plus mode **Polyglot Mix** (latihan campur beberapa bahasa pilihan dalam satu sesi!).
+     * Structured categories per language (*Core Essentials*, *Verbs & Action*, *Travel & Daily*, *Numbers & Time*), plus a **Polyglot Mix** mode (practice several chosen languages mixed in one session!).
 
 ---
 
 ### App 2 — **MentalPulse** (Advanced Mental Math & Pattern Trainer)
-* **6 Modul Prosedural (Masing-Masing Tier 1–5):**
-  1. **Aritmetika Cepat & Estimasi:** Penjumlahan/pengurangan berantai, perkalian cepat (mis. ×11, ×25, ×5, selisih kuadrat $48 \times 52$), pembagian cepat, dan estimasi.
-  2. **Eksponen & Hukum Pangkat:** Kuadrat/kubik istimewa ($11^2$–$35^2$, $2^n$), hukum eksponen ($a^m \cdot a^n$, $a^m / a^n$, $(a^m)^n$, pangkat nol/negatif), dan akar sederhana.
-  3. **Konversi Pecahan, Desimal, & Persen Istimewa:** Konversi 3-arah untuk pecahan penting ($\frac{1}{2}, \frac{1}{3}, \frac{1}{4}, \frac{1}{5}, \frac{1}{6}, \frac{1}{7}, \frac{1}{8}, \frac{1}{9}, \frac{1}{11}, \frac{1}{12}, \frac{1}{16}$ beserta kelipatannya) serta aplikasi persen/diskon cepat.
-  4. **Pemfaktoran Aljabar Istimewa:**
-     * Selisih kuadrat: $a^2 - b^2 = (a-b)(a+b)$
-     * Kuadrat sempurna: $a^2 \pm 2ab + b^2 = (a \pm b)^2$
-     * Jumlah/selisih kubus: $a^3 \pm b^3 = (a \pm b)(a^2 \mp ab + b^2)$
-     * Faktorisasi kuadrat monik & non-monik: $x^2 + bx + c$
-  5. **Deret Angka & Pola Bilangan (termasuk *Telescoping Series*):**
-     * Deret aritmetika, geometri, beda bertingkat (tingkat 2), pola selang-seling, Fibonacci-variant.
-     * **Telescoping Series:** Misalnya $\sum_{k=1}^{n} \frac{1}{k(k+1)}$, $\sum_{k=1}^{n} \frac{1}{k(k+2)}$, atau $\sum_{k=1}^{n} (\sqrt{k+1}-\sqrt{k})$ dengan input pecahan/angka hasil akhir.
-  6. **Faktorial & Penyederhanaan Cepat:** Nilai $0!$–$10!$, rasio faktorial $\frac{n!}{(n-k)!}$, kombinasi/permutasi cepat $\binom{n}{k}$, dan jumlah angka nol di belakang (*trailing zeros* sederhana).
-* **Sistem & Fitur Kompleks:**
+* **6 Procedural Modules (Each with Tiers 1–5):**
+  1. **Fast Arithmetic & Estimation:** Chained addition/subtraction, fast multiplication (e.g. ×11, ×25, ×5, difference of squares $48 \times 52$), fast division, and estimation.
+  2. **Exponents & Power Laws:** Special squares/cubes ($11^2$–$35^2$, $2^n$), exponent laws ($a^m \cdot a^n$, $a^m / a^n$, $(a^m)^n$, zero/negative exponents), and simple roots.
+  3. **Special Fraction, Decimal, & Percent Conversions:** 3-way conversion for key fractions ($\frac{1}{2}, \frac{1}{3}, \frac{1}{4}, \frac{1}{5}, \frac{1}{6}, \frac{1}{7}, \frac{1}{8}, \frac{1}{9}, \frac{1}{11}, \frac{1}{12}, \frac{1}{16}$ and their multiples) plus fast percent/discount applications.
+  4. **Special Algebraic Factoring:**
+     * Difference of squares: $a^2 - b^2 = (a-b)(a+b)$
+     * Perfect squares: $a^2 \pm 2ab + b^2 = (a \pm b)^2$
+     * Sum/difference of cubes: $a^3 \pm b^3 = (a \pm b)(a^2 \mp ab + b^2)$
+     * Monic & non-monic quadratic factoring: $x^2 + bx + c$
+  5. **Number Series & Patterns (including *Telescoping Series*):**
+     * Arithmetic, geometric, second-order difference, alternating patterns, and Fibonacci variants.
+     * **Telescoping Series:** e.g. $\sum_{k=1}^{n} \frac{1}{k(k+1)}$, $\sum_{k=1}^{n} \frac{1}{k(k+2)}$, or $\sum_{k=1}^{n} (\sqrt{k+1}-\sqrt{k})$ with fraction/number final-answer input.
+  6. **Factorials & Fast Simplification:** Values of $0!$–$10!$, factorial ratios $\frac{n!}{(n-k)!}$, fast combinations/permutations $\binom{n}{k}$, and number of trailing zeros (simple cases).
+* **Complex Systems & Features:**
   1. **Context-Aware Custom Mobile Keypad (Zero Native Keyboard Popup):**
      * *Numeric / Fraction / Percent Pad:* `0–9`, `.`, `/`, `-`, `%`, `⌫`, `Submit`.
-     * *Algebraic Slot / Expression Pad:* Input faktorisasi terstruktur (mis. `( [x] [±] [a] )( [x] [±] [b] )` atau chip simbol `x`, `y`, `^2`, `+`, `-`, `(`, `)`) sehingga cepat, nyaman satu tangan di HP, dan bebas typo.
+     * *Algebraic Slot / Expression Pad:* Structured factoring input (e.g. `( [x] [±] [a] )( [x] [±] [b] )` or symbol chips `x`, `y`, `^2`, `+`, `-`, `(`, `)`) so input is fast, comfortable one-handed on a phone, and typo-free.
   2. **Equivalence Answer Validator:**
-     * Menerima bentuk jawaban yang setara secara matematis: misalnya `1/2`, `0.5`, `50%` (sesuai target format), atau urutan faktor komutatif `(x-3)(x+3)` ≡ `(x+3)(x-3)`.
+     * Accepts mathematically equivalent answer forms: e.g. `1/2`, `0.5`, `50%` (according to the target format), or commutative factor order `(x-3)(x+3)` ≡ `(x+3)(x-3)`.
   3. **Progressive "Mental Shortcut" Hint System:**
-     * Tombol **Hint (Bertahap 1 → 2)**: Hint 1 memberi petunjuk pola/identitas (mis. *"Pecah menjadi $\frac{1}{k} - \frac{1}{k+1}$"*), Hint 2 menampilkan langkah reduksi penuh (*telescoping cancellation*) setelah menjawab.
+     * **Hint button (Staged 1 → 2)**: Hint 1 gives a pattern/identity clue (e.g. *"Split into $\frac{1}{k} - \frac{1}{k+1}$"*), Hint 2 shows the full reduction steps (*telescoping cancellation*) after answering.
   4. **Adaptive Tiering & Fluency Breakdown:**
-     * Naik tier otomatis jika akurasi ≥ 85% & waktu respons memenuhi target *fluency*; turun/ulang pola jika akurasi < 60%.
-     * Layar analitik menampilkan **Mastery per Modul (6 bar/radar)** + rata-rata kecepatan respons.
+     * Automatically promote a tier when accuracy ≥ 85% & response time meets the *fluency* target; demote/repeat the pattern when accuracy < 60%.
+     * Analytics screen shows **Mastery per Module (6 bars/radar)** + average response speed.
 
 ---
 
-## 4. Functional Requirements (Format EARS — Siap untuk `.kiro/specs/`)
+## 4. Functional Requirements (EARS Format — Ready for `.kiro/specs/`)
 
 ### 4.1 Core Skeleton & PWA Hub
 * **REQ-CORE-01:** WHEN a plugin implementing `MarrowAppPlugin` is registered in the Hub, THE SYSTEM SHALL mount its theme, drill modes, session engine, and isolated storage namespace without modifying any file in `src/core/`.
@@ -142,35 +143,37 @@ flowchart TD
 
 ---
 
-## 5. Strategi Scope Solo (Supaya Kompleks tapi Tetap Selesai Tepat Waktu)
+## 5. Solo Scope Strategy (Ambitious but Still Finished on Time)
 
-Agar ambisi fitur tinggi tapi eksekusi solo tetap bersih dan tidak macet:
-* **Data 7 Bahasa (*LingoBlitz*):** Fokus pada **kualitas kurasi** (mis. 25–35 item terstruktur + kalimat cloze + catatan grammar per bahasa = ~200+ item total yang rapi, akurat, dan siap demo untuk semua 7 bahasa), dengan skema JSON/TS yang sangat mudah ditambah.
-* **6 Modul Matematika (*MentalPulse*):** Karena **prosedural**, 1 generator bersih per modul menghasilkan ribuan variasi soal tak terbatas + unit test otomatis untuk memastikan tidak ada soal rusak/jawaban salah!
-* **Rendering Matematika:** Pakai *lightweight clean math formatter* (Unicode superscripts/subscripts + komponen pecahan bertumpuk CSS/Tailwind + simbol $\sum$) agar 100% ringan di HP tanpa beban bundle besar.
+To keep feature ambition high while solo execution stays clean and unblocked:
+* **7-Language Data (*LingoBlitz*):** Focus on **curation quality** (e.g. 25–35 structured items + cloze sentences + grammar notes per language = ~200+ total items that are clean, accurate, and demo-ready for all 7 languages), with a JSON/TS schema that is very easy to extend.
+* **6 Math Modules (*MentalPulse*):** Because they are **procedural**, 1 clean generator per module produces thousands of unlimited problem variations + automated unit tests to ensure there are no broken problems or wrong answers!
+* **Math Rendering:** Use a *lightweight clean math formatter* (Unicode superscripts/subscripts + CSS/Tailwind stacked fraction components + the $\sum$ symbol) so it stays 100% lightweight on phones with no large bundle cost.
 
 ---
 
-## 6. Rencana Artefak `.kiro/` (Skor Maksimal Penjurian Kiro)
+## 6. `.kiro/` Artifact Plan (Maximizing the Kiro Judging Score)
 
-| File `.kiro/` | Peran |
+| `.kiro/` File | Role |
 | :--- | :--- |
-| `.kiro/steering/product.md` | Visi MarrowLearn, 7 bahasa LingoBlitz, 6 modul MentalPulse, target Skeleton Crew. |
-| `.kiro/steering/tech.md` | TS strict, React + Vite + Tailwind CSS + `vite-plugin-pwa`, IndexedDB, Web Speech, no-backend. |
-| `.kiro/steering/structure.md` | Boundary ketat: `src/core/` vs `src/apps/lingoblitz/` vs `src/apps/mentalpulse/` vs `src/hub/`. |
-| `.kiro/specs/core-engine/` | `requirements.md`, `design.md`, `tasks.md` untuk Skeleton Core & Plugin Contract. |
-| `.kiro/specs/lingoblitz/` | `requirements.md`, `design.md`, `tasks.md` untuk 7-language multi-modal app. |
-| `.kiro/specs/mentalpulse/` | `requirements.md`, `design.md`, `tasks.md` untuk 6-module procedural math app + equivalence validator. |
-| `.kiro/hooks/` | 1) Auto-typecheck & unit test generator saat file `src/core/` atau `generators/` disimpan; 2) Boundary check memastikan `src/core/` tidak pernah meng-import `src/apps/`. |
+| `.kiro/steering/product.md` | MarrowLearn vision, LingoBlitz's 7 languages, MentalPulse's 6 modules, Skeleton Crew target. |
+| `.kiro/steering/tech.md` | TS strict, React + Vite + Tailwind CSS + `vite-plugin-pwa`, IndexedDB, Web Speech, no backend. |
+| `.kiro/steering/structure.md` | Strict boundaries: `src/core/` vs `src/apps/lingoblitz/` vs `src/apps/mentalpulse/` vs `src/hub/`. |
+| `.kiro/steering/language.md` | English-only policy for UI, content, code, and docs. |
+| `.kiro/specs/core-engine/` | `requirements.md`, `design.md`, `tasks.md` for the Skeleton Core & Plugin Contract. |
+| `.kiro/specs/lingoblitz/` | `requirements.md`, `design.md`, `tasks.md` for the 7-language multi-modal app. |
+| `.kiro/specs/mentalpulse/` | `requirements.md`, `design.md`, `tasks.md` for the 6-module procedural math app + equivalence validator. |
+| `.kiro/hooks/` | 1) Auto-typecheck & unit test generator when files in `src/core/` or `generators/` are saved; 2) Boundary check ensuring `src/core/` never imports `src/apps/`. |
 
 ---
 
-## 7. Status & Langkah Berikutnya
-PRD v2 ini sudah mengunci:
-* Nama: **MarrowLearn** (*LingoBlitz* + *MentalPulse*)
+## 7. Status & Next Steps
+This PRD v2 locks in:
+* Name: **MarrowLearn** (*LingoBlitz* + *MentalPulse*)
 * Stack: **TypeScript + React + Vite + Tailwind CSS**
-* Bentuk Demo: **1 Mobile-First PWA Hub** (offline-first)
+* Demo format: **1 Mobile-First PWA Hub** (offline-first)
+* Language: **English** across the entire system
 
-**Tahap 2: Prototipe** siap dimulai — di tahap ini kita bisa langsung mendesain:
-1. **Struktur UI/UX Mobile (Wireframe & Screen Flow)** untuk Hub, *LingoBlitz* (4 mode + 7 bahasa), dan *MentalPulse* (6 modul + smart keypad), **plus**
-2. **Kontrak TypeScript Core (`types.ts` / arsitektur plugin)** sebelum kita kunci menjadi **Template (Tahap 3)** dan **Implementasi (Tahap 4)**.
+**Stage 2: Prototype** is ready to start — in this stage we can directly design:
+1. **Mobile UI/UX Structure (Wireframes & Screen Flow)** for the Hub, *LingoBlitz* (4 modes + 7 languages), and *MentalPulse* (6 modules + smart keypad), **plus**
+2. **Core TypeScript Contract (`types.ts` / plugin architecture)** before we lock it in as the **Template (Stage 3)** and **Implementation (Stage 4)**.
