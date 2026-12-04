@@ -16,7 +16,7 @@ export default defineConfig({
         name: 'MarrowLearn Hub',
         short_name: 'MarrowLearn',
         description: 'Offline-first micro-learning hub: LingoBlitz & MentalPulse',
-        lang: 'id',
+        lang: 'en',
         start_url: '/',
         scope: '/',
         display: 'standalone',

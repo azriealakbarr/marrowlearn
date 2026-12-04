@@ -14,7 +14,7 @@ export function MathText({ tokens }: { tokens: readonly MathToken[] }) {
             return (
               <span key={i} className="inline-flex flex-col items-center leading-none">
                 <span className="text-[0.4em]">{token.upper}</span>
-                <span className="text-[1.3em] leading-[1.1]" aria-label="jumlah">
+                <span className="text-[1.3em] leading-[1.1]" aria-label="sum">
                   Σ
                 </span>
                 <span className="text-[0.4em]">{token.lower}</span>
@@ -28,7 +28,7 @@ export function MathText({ tokens }: { tokens: readonly MathToken[] }) {
 
 export function Fraction({ num, den }: { num: string; den: string }) {
   return (
-    <span className="inline-flex flex-col items-center text-[0.8em] leading-tight" aria-label={`${num} per ${den}`}>
+    <span className="inline-flex flex-col items-center text-[0.8em] leading-tight" aria-label={`${num} over ${den}`}>
       <span className="px-1">{num}</span>
       <span className="w-full border-t-2 border-current" />
       <span className="px-1">{den}</span>

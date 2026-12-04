@@ -20,7 +20,7 @@ interface KeypadProps {
  */
 export function NumericKeypad({ onKey, submitLabel, submitDisabled = false }: KeypadProps) {
   return (
-    <div className="grid grid-cols-4 gap-2" role="group" aria-label="Keypad jawaban">
+    <div className="grid grid-cols-4 gap-2" role="group" aria-label="Answer keypad">
       {LAYOUT.map((key) => {
         if (key === 'backspace') return <BackspaceKey key={key} onKey={onKey} />
         if (key === 'submit') {
@@ -63,7 +63,7 @@ function BackspaceKey({ onKey }: { onKey: (key: KeypadKey) => void }) {
 
   return (
     <KeyButton
-      label="Hapus (tahan untuk hapus semua)"
+      label="Backspace (hold to clear)"
       className="bg-white/5 text-slate-300"
       onPointerDown={() => {
         didClear.current = false

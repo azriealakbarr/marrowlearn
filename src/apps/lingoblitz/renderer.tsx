@@ -8,10 +8,10 @@ import { speak, stopSpeaking, type SpeechRate } from './speech'
 type Rating = 'again' | 'hard' | 'good' | 'easy'
 
 const RATINGS: readonly { id: Rating; label: string; interval: string; className: string }[] = [
-  { id: 'again', label: 'Lagi', interval: '<1m', className: 'bg-rose-500/15 text-rose-300 active:bg-rose-500/30' },
-  { id: 'hard', label: 'Sulit', interval: '6m', className: 'bg-amber-500/15 text-amber-300 active:bg-amber-500/30' },
-  { id: 'good', label: 'Bagus', interval: '1h', className: 'bg-emerald-500/15 text-emerald-300 active:bg-emerald-500/30' },
-  { id: 'easy', label: 'Mudah', interval: '4h', className: 'bg-sky-500/15 text-sky-300 active:bg-sky-500/30' },
+  { id: 'again', label: 'Again', interval: '<1m', className: 'bg-rose-500/15 text-rose-300 active:bg-rose-500/30' },
+  { id: 'hard', label: 'Hard', interval: '6m', className: 'bg-amber-500/15 text-amber-300 active:bg-amber-500/30' },
+  { id: 'good', label: 'Good', interval: '1h', className: 'bg-emerald-500/15 text-emerald-300 active:bg-emerald-500/30' },
+  { id: 'easy', label: 'Easy', interval: '4h', className: 'bg-sky-500/15 text-sky-300 active:bg-sky-500/30' },
 ]
 
 const EMPTY_TALLY: Record<Rating, number> = { again: 0, hard: 0, good: 0, easy: 0 }
@@ -64,7 +64,7 @@ export function LingoBlitzScreen({ active }: AppScreenProps) {
       <div className="flex h-full flex-col px-4 pb-4">
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <p className="text-5xl">🎉</p>
-          <h2 className="text-2xl font-bold">Sesi demo selesai</h2>
+          <h2 className="text-2xl font-bold">Demo session complete</h2>
           <div className="grid w-full grid-cols-4 gap-2">
             {RATINGS.map((r) => (
               <div key={r.id} className={`rounded-2xl p-3 ${r.className}`}>
@@ -79,7 +79,7 @@ export function LingoBlitzScreen({ active }: AppScreenProps) {
           onClick={restart}
           className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-(--accent) text-lg font-semibold text-white active:scale-[0.98]"
         >
-          <RotateCcw className="size-5" aria-hidden /> Ulangi
+          <RotateCcw className="size-5" aria-hidden /> Restart
         </button>
       </div>
     )
@@ -117,13 +117,13 @@ export function LingoBlitzScreen({ active }: AppScreenProps) {
         <button
           type="button"
           onClick={playAudio}
-          aria-label={`Putar audio ${card.term}`}
+          aria-label={`Play audio for ${card.term}`}
           className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-(--accent-soft) font-semibold text-(--accent-text) active:scale-[0.98]"
         >
           <Volume2 className="size-5" aria-hidden />
-          Dengar
+          Listen
         </button>
-        <div className="flex h-12 rounded-2xl bg-white/5 p-0.5" role="group" aria-label="Kecepatan audio">
+        <div className="flex h-12 rounded-2xl bg-white/5 p-0.5" role="group" aria-label="Audio speed">
           {([0.75, 1] as const).map((r) => (
             <button
               key={r}
@@ -141,7 +141,7 @@ export function LingoBlitzScreen({ active }: AppScreenProps) {
             type="button"
             onClick={() => setShowReading((s) => !s)}
             aria-pressed={showReading}
-            aria-label="Tampilkan bacaan latin"
+            aria-label="Show romanization"
             className={`flex size-12 items-center justify-center rounded-2xl ${showReading ? 'bg-(--accent-soft) text-(--accent-text)' : 'bg-white/5 text-slate-400'}`}
           >
             <Languages className="size-5" aria-hidden />
@@ -149,7 +149,7 @@ export function LingoBlitzScreen({ active }: AppScreenProps) {
         )}
       </div>
       {speechError && (
-        <p className="-mt-1 text-center text-xs text-amber-300">Audio tidak didukung di browser ini.</p>
+        <p className="-mt-1 text-center text-xs text-amber-300">Audio is not supported in this browser.</p>
       )}
 
       {/* Thumb zone: rating */}
@@ -173,7 +173,7 @@ export function LingoBlitzScreen({ active }: AppScreenProps) {
           onClick={() => setFlipped(true)}
           className="h-14 w-full rounded-2xl bg-(--accent) text-lg font-semibold text-white active:scale-[0.98]"
         >
-          Tampilkan jawaban
+          Show answer
         </button>
       )}
     </div>

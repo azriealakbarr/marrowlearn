@@ -83,7 +83,7 @@ export function FlipCard({ card, flipped, showReading, onFlip, onSwipe }: FlipCa
     <div
       role="button"
       tabIndex={0}
-      aria-label={flipped ? `Arti: ${card.meaning}. Geser untuk menilai.` : `${card.term}. Ketuk untuk membalik.`}
+      aria-label={flipped ? `Meaning: ${card.meaning}. Swipe to rate.` : `${card.term}. Tap to flip.`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -112,7 +112,7 @@ export function FlipCard({ card, flipped, showReading, onFlip, onSwipe }: FlipCa
               </p>
             )}
           </div>
-          <p className="text-center text-sm text-slate-400">Ketuk untuk membalik</p>
+          <p className="text-center text-sm text-slate-400">Tap to flip</p>
         </div>
 
         {/* Back */}
@@ -132,7 +132,7 @@ export function FlipCard({ card, flipped, showReading, onFlip, onSwipe }: FlipCa
               💡 {card.note}
             </p>
           </div>
-          <p className="text-center text-sm text-slate-400">← Lagi · Geser · Bagus →</p>
+          <p className="text-center text-sm text-slate-400">← Again · Swipe · Good →</p>
         </div>
       </div>
 
@@ -141,13 +141,13 @@ export function FlipCard({ card, flipped, showReading, onFlip, onSwipe }: FlipCa
         className="pointer-events-none absolute top-5 left-5 rounded-xl border-2 border-emerald-400 px-3 py-1 text-lg font-bold text-emerald-400"
         style={{ opacity: showGood ? progress : 0 }}
       >
-        BAGUS
+        GOOD
       </span>
       <span
         className="pointer-events-none absolute top-5 right-5 rounded-xl border-2 border-rose-400 px-3 py-1 text-lg font-bold text-rose-400"
         style={{ opacity: showAgain ? progress : 0 }}
       >
-        LAGI
+        AGAIN
       </span>
     </div>
   )

@@ -6,7 +6,7 @@ export const mentalPulsePlugin: MarrowAppPlugin = {
   manifest: {
     id: 'mentalpulse',
     name: 'MentalPulse',
-    tagline: '6 modul · mental math',
+    tagline: '6 modules · mental math',
     icon: Calculator,
     theme: {
       accent: '#10b981',

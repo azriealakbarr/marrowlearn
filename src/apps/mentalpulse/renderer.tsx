@@ -125,13 +125,16 @@ export function MentalPulseScreen({ active }: AppScreenProps) {
     <div className="flex h-full flex-col gap-3 px-4 pb-3">
       {/* Problem */}
       <section className="flex min-h-0 flex-1 flex-col rounded-3xl border border-white/10 bg-slate-900 p-4">
-        <div className="flex items-center justify-between text-xs font-medium text-slate-400">
-          <span className="rounded-full bg-(--accent-soft) px-2.5 py-1 text-(--accent-text)">
-            {problem.module} · Tier {problem.tier}
+        <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-400">
+          <span className="min-w-0 truncate rounded-full bg-(--accent-soft) px-2.5 py-1 text-(--accent-text)">
+            T{problem.tier} · {problem.module}
           </span>
-          <span className="flex items-center gap-1 tabular-nums">
-            Soal {index + 1}/{DEMO_PROBLEMS.length} ·
-            <Check className="size-3.5 text-emerald-400" aria-label="terjawab" /> {solved}
+          <span
+            className="flex shrink-0 items-center gap-1 tabular-nums"
+            aria-label={`Problem ${index + 1} of ${DEMO_PROBLEMS.length}, ${solved} solved`}
+          >
+            {index + 1}/{DEMO_PROBLEMS.length} ·
+            <Check className="size-3.5 text-emerald-400" aria-hidden /> {solved}
           </span>
         </div>
 
@@ -145,13 +148,13 @@ export function MentalPulseScreen({ active }: AppScreenProps) {
         <div aria-live="polite" className="space-y-2 overflow-y-auto text-sm">
           {status === 'correct' && (
             <p className="flex items-center gap-2 font-semibold text-emerald-300">
-              Benar! <span className="font-normal text-slate-400">·</span>
+              Correct! <span className="font-normal text-slate-400">·</span>
               <Timer className="size-4" aria-hidden />
-              <span className="tabular-nums">{(elapsedMs / 1000).toFixed(1)} dtk</span>
+              <span className="tabular-nums">{(elapsedMs / 1000).toFixed(1)}s</span>
             </p>
           )}
-          {status === 'wrong' && <p className="font-semibold text-rose-300">Belum tepat, coba lagi.</p>}
-          {status === 'invalid' && <p className="font-semibold text-rose-300">Format belum valid (contoh: 12, 0.5, 3/4, 25%).</p>}
+          {status === 'wrong' && <p className="font-semibold text-rose-300">Not quite, try again.</p>}
+          {status === 'invalid' && <p className="font-semibold text-rose-300">Invalid format (e.g. 12, 0.5, 3/4, 25%).</p>}
           {hintLevel >= 1 && (
             <p className="rounded-2xl bg-amber-400/10 p-3 text-amber-200">
               <span className="font-semibold">Hint 1 · </span>
@@ -160,7 +163,7 @@ export function MentalPulseScreen({ active }: AppScreenProps) {
           )}
           {hintLevel >= 2 && (
             <p className="rounded-2xl bg-sky-400/10 p-3 text-sky-200">
-              <span className="font-semibold">Langkah · </span>
+              <span className="font-semibold">Steps · </span>
               {problem.hints[1]}
             </p>
           )}
@@ -173,7 +176,7 @@ export function MentalPulseScreen({ active }: AppScreenProps) {
           key={shakeKey}
           role="textbox"
           aria-readonly="true"
-          aria-label="Jawaban"
+          aria-label="Answer"
           className={`flex h-14 min-w-0 flex-1 items-center justify-end gap-1 rounded-2xl border-2 px-4 text-3xl font-semibold tabular-nums ${answerTone} ${shakeKey > 0 && status !== 'correct' && status !== 'idle' ? 'animate-shake' : ''}`}
         >
           <span className="truncate">{input === '' ? <span className="text-slate-500">?</span> : input.replace('-', '−')}</span>
@@ -184,7 +187,7 @@ export function MentalPulseScreen({ active }: AppScreenProps) {
           type="button"
           onClick={() => canRevealHint && setHintLevel((h) => (h === 0 ? 1 : 2))}
           disabled={!canRevealHint}
-          aria-label={hintLevel === 0 ? 'Tampilkan hint 1' : 'Tampilkan langkah penyelesaian'}
+          aria-label={hintLevel === 0 ? 'Show hint 1' : 'Show solution steps'}
           className="flex w-14 flex-col items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300 disabled:opacity-35"
         >
           <Lightbulb className="size-5" aria-hidden />
@@ -194,7 +197,7 @@ export function MentalPulseScreen({ active }: AppScreenProps) {
 
       <NumericKeypad
         onKey={handleKey}
-        submitLabel={status === 'correct' ? 'Soal berikutnya' : 'Cek jawaban'}
+        submitLabel={status === 'correct' ? 'Next problem' : 'Check answer'}
         submitDisabled={status !== 'correct' && input === ''}
       />
     </div>

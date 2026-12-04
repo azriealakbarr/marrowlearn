@@ -76,7 +76,7 @@ export function HubShell() {
       </main>
 
       {/* App switcher in the thumb zone */}
-      <nav className="pb-safe shrink-0 border-t border-white/10 bg-slate-950 px-4 pt-2" aria-label="Pilih aplikasi">
+      <nav className="pb-safe shrink-0 border-t border-white/10 bg-slate-950 px-4 pt-2" aria-label="Switch app">
         <div className="flex gap-2 rounded-2xl bg-white/5 p-1" role="tablist">
           {APP_REGISTRY.map(({ manifest }) => {
             const Icon = manifest.icon

@@ -6,7 +6,7 @@ export const lingoBlitzPlugin: MarrowAppPlugin = {
   manifest: {
     id: 'lingoblitz',
     name: 'LingoBlitz',
-    tagline: '7 bahasa · flashcard',
+    tagline: '7 languages · flashcards',
     icon: Languages,
     theme: {
       accent: '#8b5cf6',
