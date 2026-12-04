@@ -1,4 +1,4 @@
-import type { AnswerValidator, ValidationResult } from './contract'
+import type { AnswerValidator, ValidationResult } from '../../core/types/plugin'
 import { SAMPLE_POINTS, complexity, equivalent, evaluateExact, evaluateFloat, isFactoredForm } from './math/evaluate'
 import { normalizeInput, parseExpression, type Node } from './math/parser'
 import { MathDomainError } from './math/rational'
@@ -15,6 +15,15 @@ const ANSWER_FORMS: Record<AnswerForm, { pattern: RegExp; message: string }> = {
 export const FORMAT_MESSAGE: Record<KeypadMode, string> = {
   numeric: 'Invalid format (e.g. 12, 0.5, 3/4, 25%).',
   algebraic: 'Invalid expression (e.g. 2^10, √5+√3, x^(5/6), (x+3)(x-3)).',
+}
+
+/** Detailed outcome of the math check; `toValidationResult` maps it onto the core contract. */
+export type MathCheckStatus = 'correct' | 'wrong' | 'invalid' | 'unsimplified'
+
+export interface MathCheck {
+  status: MathCheckStatus
+  /** Short, user-facing explanation for invalid/unsimplified answers. */
+  message?: string
 }
 
 /** The subset of a problem the validator needs (keeps tests and callers light). */
@@ -54,9 +63,9 @@ function parseCanonical(answer: string): Node {
  * - wrong: a valid value that differs
  * - invalid: unparseable or undefined (division by zero, √ of a negative, too large)
  */
-export function validateAnswer(target: ValidationTarget, raw: string): ValidationResult {
+export function validateAnswer(target: ValidationTarget, raw: string): MathCheck {
   const text = normalizeInput(raw)
-  const invalid: ValidationResult = { status: 'invalid', message: FORMAT_MESSAGE[target.keypad] }
+  const invalid: MathCheck = { status: 'invalid', message: FORMAT_MESSAGE[target.keypad] }
   if (text === '') return invalid
   if (target.keypad === 'numeric' && !NUMERIC_LITERAL.test(text)) return invalid
 
@@ -98,20 +107,23 @@ export function validateAnswer(target: ValidationTarget, raw: string): Validatio
   return { status: 'correct' }
 }
 
-export const mentalPulseValidator: AnswerValidator<MathProblem> = {
-  validate: validateAnswer,
+/**
+ * Maps the math check onto the core ValidationResult. `unsimplified` becomes `invalid`: the value is
+ * right but the form is not, so it is shown to the learner without consuming an attempt.
+ */
+function toValidationResult(check: MathCheck, answer: string): ValidationResult {
+  switch (check.status) {
+    case 'correct':
+      return { status: 'correct', accuracy: 1, correction: answer }
+    case 'wrong':
+      return { status: 'incorrect', accuracy: 0, correction: answer, feedback: 'Not quite, try again.' }
+    case 'invalid':
+    case 'unsimplified':
+      return { status: 'invalid', accuracy: 0, feedback: check.message }
+  }
 }
 
 /** Contract adapter: keypad input (string) → ValidationResult. */
-export const mentalPulseValidator: AnswerValidator<DemoProblem, string> = {
-  validate(problem, raw) {
-    switch (checkAnswer(raw, problem.format, problem.answer)) {
-      case 'correct':
-        return { status: 'correct', accuracy: 1, correction: problem.answerLabel }
-      case 'wrong':
-        return { status: 'incorrect', accuracy: 0, correction: problem.answerLabel, feedback: 'Not quite, try again.' }
-      case 'invalid':
-        return { status: 'invalid', accuracy: 0, feedback: 'Invalid format (e.g. 12, 0.5, 3/4, 25%).' }
-    }
-  },
+export const mentalPulseValidator: AnswerValidator<MathProblem, string> = {
+  validate: (problem, raw) => toValidationResult(validateAnswer(problem, raw), problem.answer),
 }
