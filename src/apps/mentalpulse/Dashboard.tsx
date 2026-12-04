@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useId } from 'react'
-import { EcgLine, Wordmark } from './brand'
+import { EcgLine, MentalPulseWordmark } from './brand'
 import { MODULES } from './generators'
 import { GradientBar } from './hud'
 import { SOLVES_TO_CLEAR, highestClearedTier, liveStreak, moduleMastery, summarize, type MentalPulseStats } from './stats'
@@ -41,7 +41,7 @@ export function Dashboard({ stats, today, onClose }: DashboardProps) {
       <header className="flex items-center gap-2 pt-1">
         <div className="min-w-0 flex-1">
           <h2 className="flex items-center gap-2 text-lg">
-            <Wordmark />
+            <MentalPulseWordmark />
             <EcgLine className="w-16" animated />
           </h2>
           <p className="text-[11px] font-medium tracking-wider text-mp-muted uppercase">Mastery telemetry</p>
