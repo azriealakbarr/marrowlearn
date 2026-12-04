@@ -25,7 +25,7 @@ function speak(tokens: readonly MathToken[]): string {
 /** Lightweight math renderer: text, stacked fractions, superscripts, radicals and Σ with limits. */
 export function MathText({ tokens }: { tokens: readonly MathToken[] }) {
   return (
-    <span role="math" aria-label={speak(tokens)} className="inline-flex flex-wrap items-center justify-center font-semibold text-white">
+    <span role="math" aria-label={speak(tokens)} className="inline-flex flex-wrap items-center justify-center font-semibold text-mp-text tabular-nums">
       <span aria-hidden className="contents">
         <Tokens tokens={tokens} />
       </span>

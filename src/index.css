@@ -4,8 +4,58 @@
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans JP',
     'Noto Sans KR', 'Noto Sans SC', sans-serif;
 
+  /* MentalPulse cyber HUD palette (bg-mp-canvas, text-mp-cyan, stroke-mp-lime, …) */
+  --color-mp-canvas: #0a0d12;
+  --color-mp-panel: #121822;
+  --color-mp-panel-2: #161e2b;
+  --color-mp-key: #17202e;
+  --color-mp-callout: #141a29;
+  --color-mp-grid: #263244;
+  --color-mp-cyan: #00e5ff;
+  --color-mp-purple: #6c5dd3;
+  --color-mp-purple-text: #b8afff;
+  --color-mp-lime: #39ff14;
+  --color-mp-orange: #ff4500;
+  --color-mp-gold: #ffb020;
+  --color-mp-text: #f8fafc;
+  --color-mp-muted: #94a3b8;
+
   --animate-shake: shake 0.32s ease-in-out;
   --animate-pop: pop 0.25s ease-out;
+  --animate-mp-pulse: mp-pulse 2.4s ease-in-out infinite;
+  --animate-mp-pulse-fast: mp-pulse 0.9s ease-in-out infinite;
+  --animate-mp-flash: mp-flash 0.6s ease-out forwards;
+  --animate-mp-ecg: mp-ecg 2.8s linear infinite;
+
+  @keyframes mp-pulse {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes mp-flash {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes mp-ecg {
+    from {
+      stroke-dashoffset: 200;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
 
   @keyframes shake {
     0%,
@@ -30,6 +80,16 @@
     100% {
       transform: scale(1);
     }
+  }
+}
+
+/* MentalPulse fluency ring: duration is set inline per problem. */
+@keyframes mp-ring-deplete {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 100;
   }
 }
 
