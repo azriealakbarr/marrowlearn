@@ -17,6 +17,9 @@ function themeVars(theme: AppTheme): CSSProperties {
     '--accent': theme.accent,
     '--accent-soft': theme.accentSoft,
     '--accent-text': theme.accentText,
+    // Optional tokens fall back to the :root defaults in index.css.
+    ...(theme.onAccent && { '--on-accent': theme.onAccent }),
+    ...(theme.canvas && { '--canvas': theme.canvas }),
   } as CSSProperties
 }
 
@@ -25,6 +28,7 @@ export function HubShell() {
   const online = useOnlineStatus()
   const active = APP_REGISTRY.find((p) => p.manifest.appId === activeId) ?? APP_REGISTRY[0]
   const ActiveIcon = active.manifest.icon
+  const Wordmark = active.manifest.wordmark
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, activeId)
@@ -38,7 +42,7 @@ export function HubShell() {
 
   return (
     <div
-      className="mx-auto flex h-dvh max-w-md flex-col overflow-hidden bg-slate-950"
+      className="mx-auto flex h-dvh max-w-md flex-col overflow-hidden bg-(--canvas) transition-colors"
       style={themeVars(active.manifest.theme)}
     >
       {/* Compact header: info only, nothing that needs a thumb stretch */}
@@ -48,7 +52,18 @@ export function HubShell() {
             <ActiveIcon className="size-4.5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1 leading-tight">
-            <h1 className="truncate text-base font-bold">{active.manifest.name}</h1>
+            <h1 className="truncate text-base font-bold">
+              {Wordmark ? (
+                <>
+                  <span className="sr-only">{active.manifest.name}</span>
+                  <span aria-hidden>
+                    <Wordmark className="text-lg" />
+                  </span>
+                </>
+              ) : (
+                active.manifest.name
+              )}
+            </h1>
             <p className="truncate text-[11px] text-slate-400">MarrowLearn Hub · {active.manifest.tagline}</p>
           </div>
           {!online && (
@@ -76,7 +91,7 @@ export function HubShell() {
       </main>
 
       {/* App switcher in the thumb zone */}
-      <nav className="pb-safe shrink-0 border-t border-white/10 bg-slate-950 px-4 pt-2" aria-label="Switch app">
+      <nav className="pb-safe shrink-0 border-t border-white/10 bg-(--canvas) px-4 pt-2" aria-label="Switch app">
         <div className="flex gap-2 rounded-2xl bg-white/5 p-1" role="tablist">
           {APP_REGISTRY.map(({ manifest }) => {
             const Icon = manifest.icon
@@ -93,7 +108,7 @@ export function HubShell() {
                 onClick={() => switchTo(manifest.appId)}
                 style={selected ? themeVars(manifest.theme) : undefined}
                 className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors ${
-                  selected ? 'bg-(--accent) text-white shadow' : 'text-slate-400 active:bg-white/10'
+                  selected ? 'bg-(--accent) text-(--on-accent) shadow' : 'text-slate-400 active:bg-white/10'
                 }`}
               >
                 <Icon className="size-5" aria-hidden />

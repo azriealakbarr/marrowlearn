@@ -2,10 +2,10 @@
 export type Rating = 'again' | 'hard' | 'good' | 'easy'
 
 export const RATINGS: readonly { id: Rating; label: string; interval: string; className: string }[] = [
-  { id: 'again', label: 'Again', interval: '<1m', className: 'bg-rose-500/15 text-rose-300 active:bg-rose-500/30' },
-  { id: 'hard', label: 'Hard', interval: '6m', className: 'bg-amber-500/15 text-amber-300 active:bg-amber-500/30' },
-  { id: 'good', label: 'Good', interval: '1h', className: 'bg-emerald-500/15 text-emerald-300 active:bg-emerald-500/30' },
-  { id: 'easy', label: 'Easy', interval: '4h', className: 'bg-sky-500/15 text-sky-300 active:bg-sky-500/30' },
+  { id: 'again', label: 'Again', interval: '<1m', className: 'border-lb-coral bg-lb-surface-2 text-lb-coral active:bg-lb-coral/15' },
+  { id: 'hard', label: 'Hard', interval: '6m', className: 'border-lb-yellow/60 bg-lb-surface-2 text-lb-yellow active:bg-lb-yellow/15' },
+  { id: 'good', label: 'Good', interval: '1h', className: 'border-lb-emerald bg-lb-emerald text-lb-ink active:brightness-90' },
+  { id: 'easy', label: 'Easy', interval: '4h', className: 'border-lb-cyan/60 bg-lb-surface-2 text-lb-cyan active:bg-lb-cyan/15' },
 ]
 
 /** Accuracy reported to the SM-2+ scheduler; chosen so a fast answer lands on the matching grade. */

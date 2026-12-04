@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './apps/lingoblitz/theme.css';
 
 @theme {
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans JP',
@@ -48,6 +49,9 @@
     --accent: #8b5cf6;
     --accent-soft: rgb(139 92 246 / 0.16);
     --accent-text: #c4b5fd;
+    /* Optional per-app tokens (AppTheme.canvas / AppTheme.onAccent) */
+    --canvas: #020617;
+    --on-accent: #ffffff;
   }
 
   html,

@@ -9,7 +9,7 @@ export function isSpeechSupported(): boolean {
 }
 
 /** Speaks `text` in `locale`. Returns false when Web Speech is unavailable. */
-export function speak(text: string, locale: string, rate: SpeechRate): boolean {
+export function speak(text: string, locale: string, rate: SpeechRate, onEnd?: () => void): boolean {
   if (!isSpeechSupported()) return false
   const synth = window.speechSynthesis
   synth.cancel()
@@ -17,6 +17,11 @@ export function speak(text: string, locale: string, rate: SpeechRate): boolean {
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = locale
   utterance.rate = rate
+  if (onEnd) {
+    // `error` also fires when the utterance is interrupted by cancel().
+    utterance.onend = onEnd
+    utterance.onerror = onEnd
+  }
 
   const base = locale.split('-')[0]
   const voice =

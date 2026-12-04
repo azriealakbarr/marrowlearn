@@ -74,7 +74,7 @@ interface InteractionRendererProps<T, A> {
 type InteractionRenderer<T, A> = ComponentType<InteractionRendererProps<T, A>>
 
 interface MarrowAppPlugin<T extends DrillItem = DrillItem, A = unknown> {
-  manifest: AppManifest            // appId, name, tagline, icon, theme
+  manifest: AppManifest            // appId, name, tagline, icon, optional wordmark, theme (+ optional onAccent, canvas)
   modes: ModeSettings              // omitted mode = disabled
   source: DrillSource<T>
   validator: AnswerValidator<T, A>
