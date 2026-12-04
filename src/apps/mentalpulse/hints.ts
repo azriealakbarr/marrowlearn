@@ -1,10 +1,22 @@
-import type { HintProvider } from '../../core/types'
-import type { DemoProblem } from './data/demoProblems'
+import type { Hint, HintProvider, HintStage } from './contract'
+import type { MathProblem } from './types'
 
-/** Progressive "Mental Shortcut" hints: the pattern first, the full steps only after one attempt. */
-export const mentalPulseHints: HintProvider<DemoProblem> = {
-  getHints: (problem) => [
-    { label: 'Hint 1', text: problem.hints[0], unlockAfterAttempts: 0 },
-    { label: 'Steps', text: problem.hints[1], unlockAfterAttempts: 1 },
-  ],
+const TITLES: Record<HintStage, string> = {
+  1: 'Shortcut',
+  2: 'Key steps',
+}
+
+/**
+ * Progressive "Mental Shortcut" hints.
+ * Stage 1 names the pattern/identity; stage 2 applies it to the problem's numbers and stops
+ * before the final result. Stage 2 unlocks only after stage 1 has been shown.
+ */
+export const mentalPulseHints: HintProvider<MathProblem> = {
+  stageCount: 2,
+  getHint(problem: MathProblem, stage: HintStage): Hint {
+    return { stage, title: TITLES[stage], text: problem.hints[stage - 1] }
+  },
+  canReveal(stage: HintStage, revealedStages: number): boolean {
+    return revealedStages === stage - 1
+  },
 }

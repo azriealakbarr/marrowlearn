@@ -1,58 +1,108 @@
-import { Check, Delete } from 'lucide-react'
+import { CornerDownLeft, Delete } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
+import type { KeypadKey } from './input'
+import type { KeypadMode } from './types'
 
-export type KeypadKey = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '.' | '/' | '-' | '%' | 'backspace' | 'clear' | 'submit'
+/** Row-major, 4 columns. Digits sit where the thumb rests; submit is bottom-right. */
+const NUMERIC_LAYOUT: readonly KeypadKey[] = ['7', '8', '9', 'backspace', '4', '5', '6', '/', '1', '2', '3', '%', '-', '0', '.', 'submit']
 
-/** Row-major layout, 4 columns. Digits sit where the thumb rests; submit is bottom-right. */
-const LAYOUT: readonly KeypadKey[] = ['7', '8', '9', 'backspace', '4', '5', '6', '/', '1', '2', '3', '%', '-', '0', '.', 'submit']
+/** Extra row-major 5×2 block shown above the numeric pad in algebraic mode. */
+const ALGEBRAIC_LAYOUT: readonly KeypadKey[] = ['x', 'y', 'n', '^', '√', '(', ')', '+', '*', 'clear']
+
+const LABELS: Partial<Record<KeypadKey, string>> = {
+  '-': 'minus',
+  '/': 'fraction bar',
+  '%': 'percent',
+  '.': 'decimal point',
+  '^': 'power',
+  '√': 'square root',
+  '(': 'open parenthesis',
+  ')': 'close parenthesis',
+  '+': 'plus',
+  '*': 'times',
+  clear: 'Clear answer',
+}
+
+const GLYPHS: Partial<Record<KeypadKey, string>> = { '-': '−', '*': '×', '^': 'xʸ', clear: 'AC' }
+
+const OPERATORS: ReadonlySet<KeypadKey> = new Set(['/', '%', '-', '.', '^', '√', '(', ')', '+', '*'])
+const VARIABLES: ReadonlySet<KeypadKey> = new Set(['x', 'y', 'n'])
+
+/** Dark tactile tile with a top highlight and a cyan press glow (text color added per key). */
+const TILE =
+  'border-white/10 border-t-white/20 bg-mp-key shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] active:border-mp-cyan/60 active:shadow-[0_0_14px_rgba(0,229,255,0.35)]'
+/** Operator / action tile with the Pulse Purple gradient. */
+const ACCENT_TILE =
+  'border-mp-purple/45 border-t-mp-purple/70 bg-linear-to-b from-mp-purple/35 to-mp-key text-mp-purple-text shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_10px_rgba(108,93,211,0.22)] active:shadow-[0_0_16px_rgba(108,93,211,0.6)]'
+/** Primary submit: solid Neon Blue with a dark icon. */
+const SUBMIT_TILE =
+  'border-mp-cyan bg-mp-cyan text-mp-canvas shadow-[0_0_18px_rgba(0,229,255,0.5)] active:shadow-[0_0_26px_rgba(0,229,255,0.85)] disabled:opacity-35 disabled:shadow-none'
 
 const LONG_PRESS_MS = 450
 
 interface KeypadProps {
+  mode: KeypadMode
   onKey: (key: KeypadKey) => void
   submitLabel: string
   submitDisabled?: boolean
 }
 
 /**
- * Numeric / fraction / percent pad built from plain buttons, so the native
- * OS keyboard never opens (there is no focusable text input anywhere).
+ * Context-aware pad built from plain buttons, so the native OS keyboard never opens
+ * (there is no focusable text input anywhere).
  */
-export function NumericKeypad({ onKey, submitLabel, submitDisabled = false }: KeypadProps) {
+export function Keypad({ mode, onKey, submitLabel, submitDisabled = false }: KeypadProps) {
+  const compact = mode === 'algebraic'
+  const height = compact ? 'h-11' : 'h-14'
   return (
-    <div className="grid grid-cols-4 gap-2" role="group" aria-label="Answer keypad">
-      {LAYOUT.map((key) => {
-        if (key === 'backspace') return <BackspaceKey key={key} onKey={onKey} />
-        if (key === 'submit') {
+    <div className={`flex flex-col ${compact ? 'gap-1' : 'gap-1.5'}`} role="group" aria-label={compact ? 'Expression keypad' : 'Answer keypad'}>
+      {compact && (
+        <div className="grid grid-cols-5 gap-1">
+          {ALGEBRAIC_LAYOUT.map((key) => (
+            <KeyButton
+              key={key}
+              label={LABELS[key] ?? key}
+              onPress={() => onKey(key)}
+              className={`h-11 ${
+                key === 'clear'
+                  ? `${TILE} text-base text-mp-orange`
+                  : VARIABLES.has(key)
+                    ? `${TILE} font-serif text-xl text-mp-cyan italic`
+                    : `${ACCENT_TILE} text-xl`
+              }`}
+            >
+              {GLYPHS[key] ?? key}
+            </KeyButton>
+          ))}
+        </div>
+      )}
+      <div className={`grid grid-cols-4 ${compact ? 'gap-1' : 'gap-2'}`}>
+        {NUMERIC_LAYOUT.map((key) => {
+          if (key === 'backspace') return <BackspaceKey key={key} onKey={onKey} height={height} />
+          if (key === 'submit') {
+            return (
+              <KeyButton key={key} label={submitLabel} disabled={submitDisabled} onPress={() => onKey('submit')} className={`${height} ${SUBMIT_TILE}`}>
+                <CornerDownLeft className="size-7" strokeWidth={2.75} aria-hidden />
+              </KeyButton>
+            )
+          }
           return (
             <KeyButton
               key={key}
-              label={submitLabel}
-              disabled={submitDisabled}
-              onPress={() => onKey('submit')}
-              className="bg-(--accent) text-white disabled:opacity-40"
+              label={LABELS[key] ?? key}
+              onPress={() => onKey(key)}
+              className={`${height} text-2xl ${OPERATORS.has(key) ? ACCENT_TILE : `${TILE} text-mp-text`}`}
             >
-              <Check className="size-7" aria-hidden />
+              {GLYPHS[key] ?? key}
             </KeyButton>
           )
-        }
-        const isOperator = key === '/' || key === '%' || key === '-' || key === '.'
-        return (
-          <KeyButton
-            key={key}
-            label={key}
-            onPress={() => onKey(key)}
-            className={isOperator ? 'bg-white/5 text-(--accent-text)' : 'bg-white/10 text-white'}
-          >
-            {key === '-' ? '−' : key}
-          </KeyButton>
-        )
-      })}
+        })}
+      </div>
     </div>
   )
 }
 
-function BackspaceKey({ onKey }: { onKey: (key: KeypadKey) => void }) {
+function BackspaceKey({ onKey, height }: { onKey: (key: KeypadKey) => void; height: string }) {
   const timer = useRef<number | null>(null)
   const didClear = useRef(false)
 
@@ -64,7 +114,7 @@ function BackspaceKey({ onKey }: { onKey: (key: KeypadKey) => void }) {
   return (
     <KeyButton
       label="Backspace (hold to clear)"
-      className="bg-white/5 text-slate-300"
+      className={`${height} ${ACCENT_TILE}`}
       onPointerDown={() => {
         didClear.current = false
         cancel()
@@ -113,7 +163,7 @@ function KeyButton({ label, className, children, disabled, onPress, onPointerDow
         onPress()
       }}
       onContextMenu={(e) => e.preventDefault()}
-      className={`flex h-14 items-center justify-center rounded-2xl text-2xl font-semibold select-none transition-transform active:scale-95 ${className}`}
+      className={`flex min-w-11 items-center justify-center rounded-xl border font-semibold tabular-nums select-none transition-[transform,box-shadow,border-color] duration-100 active:scale-95 ${className}`}
     >
       {children}
     </button>

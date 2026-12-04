@@ -1,21 +1,22 @@
-import type { StaticDrillSource, TopicInfo } from '../../core/types'
-import { DEMO_PROBLEMS, type DemoProblem } from './data/demoProblems'
+import type { DrillSource } from './contract'
+import { MODULES, generateProblem } from './generators'
+import { nextSeed } from './rng'
+import { TIERS, type MathProblem, type ModuleId, type Tier } from './types'
 
-function topicsOf(problems: readonly DemoProblem[]): TopicInfo[] {
-  const topics = new Map<string, { label: string; tiers: Set<number> }>()
-  for (const p of problems) {
-    const entry = topics.get(p.topic) ?? { label: p.module, tiers: new Set<number>() }
-    entry.tiers.add(p.tier)
-    topics.set(p.topic, entry)
-  }
-  return [...topics].map(([id, { label, tiers }]) => ({ id, label, tiers: [...tiers].sort((a, b) => a - b) }))
+export function isModuleId(value: string): value is ModuleId {
+  return MODULES.some((m) => m.id === value)
 }
 
-const TOPICS = topicsOf(DEMO_PROBLEMS)
+export function isTier(value: number): value is Tier {
+  return (TIERS as readonly number[]).includes(value)
+}
 
-/** Static demo list; the 6 procedural generators replace it in the MentalPulse spec. */
-export const mentalPulseSource: StaticDrillSource<DemoProblem> = {
-  kind: 'static',
-  topics: TOPICS,
-  getItems: () => DEMO_PROBLEMS,
+/** Infinite procedural DrillSource: skillId = module id, tier 1–5, seed → problem. */
+export const mentalPulseSource: DrillSource<MathProblem> = {
+  next({ skillId, tier, seed }) {
+    if (!isModuleId(skillId)) throw new RangeError(`Unknown MentalPulse module "${skillId}"`)
+    if (!isTier(tier)) throw new RangeError(`Tier must be 1–5, got ${tier}`)
+    return generateProblem(skillId, tier, seed)
+  },
+  nextSeed,
 }
