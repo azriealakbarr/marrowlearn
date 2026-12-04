@@ -1,35 +1,28 @@
-import { Languages, RotateCcw, Volume2 } from 'lucide-react'
+import { Languages, Volume2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { AppScreenProps } from '../../core/types'
-import { DEMO_DECK } from './data/demoDeck'
+import type { InteractionRendererProps } from '../../core/types'
+import type { DemoCard } from './data/demoDeck'
 import { FlipCard, type SwipeDirection } from './FlipCard'
+import { RATINGS, type Rating } from './ratings'
 import { speak, stopSpeaking, type SpeechRate } from './speech'
-
-type Rating = 'again' | 'hard' | 'good' | 'easy'
-
-const RATINGS: readonly { id: Rating; label: string; interval: string; className: string }[] = [
-  { id: 'again', label: 'Again', interval: '<1m', className: 'bg-rose-500/15 text-rose-300 active:bg-rose-500/30' },
-  { id: 'hard', label: 'Hard', interval: '6m', className: 'bg-amber-500/15 text-amber-300 active:bg-amber-500/30' },
-  { id: 'good', label: 'Good', interval: '1h', className: 'bg-emerald-500/15 text-emerald-300 active:bg-emerald-500/30' },
-  { id: 'easy', label: 'Easy', interval: '4h', className: 'bg-sky-500/15 text-sky-300 active:bg-sky-500/30' },
-]
-
-const EMPTY_TALLY: Record<Rating, number> = { again: 0, hard: 0, good: 0, easy: 0 }
 
 function haptic() {
   navigator.vibrate?.(10)
 }
 
-export function LingoBlitzScreen({ active }: AppScreenProps) {
-  const [index, setIndex] = useState(0)
+/** LingoBlitz InteractionRenderer: flip card, audio controls and the recall rating. */
+export function LingoBlitzRenderer({ item: card, active, onSubmit }: InteractionRendererProps<DemoCard, Rating>) {
   const [flipped, setFlipped] = useState(false)
   const [showReading, setShowReading] = useState(true)
   const [rate, setRate] = useState<SpeechRate>(1)
-  const [tally, setTally] = useState(EMPTY_TALLY)
   const [speechError, setSpeechError] = useState(false)
 
-  const card = DEMO_DECK[index]
-  const done = index >= DEMO_DECK.length
+  // A new card always starts face down; reading and speed preferences carry over.
+  const [shownCard, setShownCard] = useState(card)
+  if (card !== shownCard) {
+    setShownCard(card)
+    setFlipped(false)
+  }
 
   useEffect(() => {
     if (!active) stopSpeaking()
@@ -38,9 +31,8 @@ export function LingoBlitzScreen({ active }: AppScreenProps) {
   function rateCard(rating: Rating) {
     haptic()
     stopSpeaking()
-    setTally((t) => ({ ...t, [rating]: t[rating] + 1 }))
     setFlipped(false)
-    setIndex((i) => i + 1)
+    onSubmit(rating)
   }
 
   function handleSwipe(direction: SwipeDirection) {
@@ -48,58 +40,11 @@ export function LingoBlitzScreen({ active }: AppScreenProps) {
   }
 
   function playAudio() {
-    if (!card) return
-    const ok = speak(card.term, card.locale, rate)
-    setSpeechError(!ok)
-  }
-
-  function restart() {
-    setIndex(0)
-    setFlipped(false)
-    setTally(EMPTY_TALLY)
-  }
-
-  if (done) {
-    return (
-      <div className="flex h-full flex-col px-4 pb-4">
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <p className="text-5xl">🎉</p>
-          <h2 className="text-2xl font-bold">Demo session complete</h2>
-          <div className="grid w-full grid-cols-4 gap-2">
-            {RATINGS.map((r) => (
-              <div key={r.id} className={`rounded-2xl p-3 ${r.className}`}>
-                <p className="text-2xl font-bold">{tally[r.id]}</p>
-                <p className="text-xs">{r.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={restart}
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-(--accent) text-lg font-semibold text-white active:scale-[0.98]"
-        >
-          <RotateCcw className="size-5" aria-hidden /> Restart
-        </button>
-      </div>
-    )
+    setSpeechError(!speak(card.term, card.locale, rate))
   }
 
   return (
-    <div className="flex h-full flex-col gap-3 px-4 pb-3">
-      {/* Progress */}
-      <div className="flex items-center gap-3 pt-1">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
-          <div
-            className="h-full rounded-full bg-(--accent) transition-all"
-            style={{ width: `${(index / DEMO_DECK.length) * 100}%` }}
-          />
-        </div>
-        <span className="text-xs text-slate-400 tabular-nums">
-          {index + 1}/{DEMO_DECK.length}
-        </span>
-      </div>
-
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       {/* Card */}
       <div className="min-h-0 flex-1">
         <FlipCard

@@ -7,6 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "check:boundaries": "node scripts/check-core-boundary.mjs",
+    "test": "vitest run",
     "preview": "vite preview"
   },
   "dependencies": {

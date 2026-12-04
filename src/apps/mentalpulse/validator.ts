@@ -1,4 +1,5 @@
-import type { AnswerFormat } from './data/demoProblems'
+import type { AnswerValidator } from '../../core/types'
+import type { AnswerFormat, DemoProblem } from './data/demoProblems'
 
 const DECIMAL = /^-?\d+(\.\d+)?$/
 const FRACTION = /^(-?\d+)\/(\d+)$/
@@ -35,4 +36,18 @@ export function checkAnswer(raw: string, format: AnswerFormat, expected: number)
   const value = parseAnswer(raw, format)
   if (value === null) return 'invalid'
   return Math.abs(value - expected) < EPSILON * Math.max(1, Math.abs(expected)) ? 'correct' : 'wrong'
+}
+
+/** Contract adapter: keypad input (string) → ValidationResult. */
+export const mentalPulseValidator: AnswerValidator<DemoProblem, string> = {
+  validate(problem, raw) {
+    switch (checkAnswer(raw, problem.format, problem.answer)) {
+      case 'correct':
+        return { status: 'correct', accuracy: 1, correction: problem.answerLabel }
+      case 'wrong':
+        return { status: 'incorrect', accuracy: 0, correction: problem.answerLabel, feedback: 'Not quite, try again.' }
+      case 'invalid':
+        return { status: 'invalid', accuracy: 0, feedback: 'Invalid format (e.g. 12, 0.5, 3/4, 25%).' }
+    }
+  },
 }

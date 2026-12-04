@@ -1,0 +1,27 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Typecheck on TypeScript save",
+      "description": "Runs tsc --noEmit on both TypeScript projects whenever a .ts/.tsx file is saved. The root tsconfig.json is a solution file (files: []), so each project is passed with -p.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.tsx?$",
+      "action": {
+        "type": "command",
+        "command": "npx tsc --noEmit -p tsconfig.app.json && npx tsc --noEmit -p tsconfig.node.json",
+        "timeout": 180
+      }
+    },
+    {
+      "name": "Typecheck on TypeScript create",
+      "description": "Same type check when a new .ts/.tsx file is created.",
+      "trigger": "PostFileCreate",
+      "matcher": "\\.tsx?$",
+      "action": {
+        "type": "command",
+        "command": "npx tsc --noEmit -p tsconfig.app.json && npx tsc --noEmit -p tsconfig.node.json",
+        "timeout": 180
+      }
+    }
+  ]
+}

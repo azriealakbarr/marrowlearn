@@ -1,3 +1,5 @@
+import type { DrillItem } from '../../../core/types'
+
 /** Dummy problems for the UI prototype. Procedural generators replace these in the Implementation stage. */
 
 export type MathToken =
@@ -8,10 +10,9 @@ export type MathToken =
 /** How a bare number typed on the keypad is interpreted. */
 export type AnswerFormat = 'number' | 'percent'
 
-export interface DemoProblem {
-  id: string
+export interface DemoProblem extends DrillItem {
+  /** Display label of the module (`topic` holds its id). */
   module: string
-  tier: number
   instruction: string
   prompt: readonly MathToken[]
   /** Unit shown after the answer slot (e.g. "%"). */
@@ -29,6 +30,7 @@ const t = (value: string): MathToken => ({ kind: 'text', value })
 export const DEMO_PROBLEMS: readonly DemoProblem[] = [
   {
     id: 'arith-diff-squares',
+    topic: 'arithmetic',
     module: 'Fast Arithmetic',
     tier: 2,
     instruction: 'Calculate without a calculator',
@@ -43,6 +45,7 @@ export const DEMO_PROBLEMS: readonly DemoProblem[] = [
   },
   {
     id: 'frac-to-percent',
+    topic: 'fractions',
     module: 'Fractions · Decimals · Percents',
     tier: 1,
     instruction: 'Convert to a percent',
@@ -55,6 +58,7 @@ export const DEMO_PROBLEMS: readonly DemoProblem[] = [
   },
   {
     id: 'series-telescoping',
+    topic: 'series',
     module: 'Series & Telescoping',
     tier: 3,
     instruction: 'Find the value of the series (fractions allowed)',

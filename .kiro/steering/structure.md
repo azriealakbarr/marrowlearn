@@ -12,6 +12,8 @@ MarrowLearn is a **Skeleton Crew** project: a lean, reusable core engine (`src/c
   steering/          # Persistent guidance (product.md, tech.md, structure.md)
   specs/             # Spec-driven docs (core-engine/, lingoblitz/, mentalpulse/)
   hooks/             # Automated guardrails (typecheck, tests, boundary checks)
+scripts/
+  check-core-boundary.mjs  # `npm run check:boundaries`: fails if src/core/ imports src/apps/ or src/hub/
 src/
   main.tsx           # App entry & PWA service worker registration
   index.css          # Tailwind CSS entry & base theme tokens
@@ -19,9 +21,11 @@ src/
     registry.ts      # Registers derived MarrowAppPlugin instances
     HubShell.tsx     # Mobile-first shell + app switcher
   core/              # REUSABLE SKELETON TEMPLATE (app-agnostic)
-    types.ts         # Plugin contract (MarrowAppPlugin, DrillSource, AnswerValidator, HintProvider, InteractionRenderer)
-    scheduler/       # SM-2+ adaptive scheduler, skill-node mastery, weakness queue composer
-    session/         # Multi-mode session state machine (Adaptive, Blitz, Weakness Hunter, Boss Mix)
+    types/           # plugin.ts = plugin contract (MarrowAppPlugin, DrillSource, AnswerValidator, HintProvider, InteractionRenderer); progress.ts, session.ts
+    definePlugin.ts  # Type-erasing helper so plugins with different item/answer types share one registry
+    lib/             # Seedable PRNG (mulberry32) + seeded shuffle
+    scheduler/       # SM-2+ adaptive scheduler (sm2Plus.ts) + adaptive queue composer (queue.ts)
+    engine/          # Multi-mode session engine: pure state machine, async controller, useSession hook (Adaptive Review, Practice, Speed Blitz)
     storage/         # IndexedDB wrapper isolated by appId + JSON export/import
     analytics/       # Streak, 30-day heatmap, mastery & fluency calculations
     ui/              # Shared mobile-first primitives (BottomSheet, ProgressBar, SessionSummary, Heatmap)
@@ -31,14 +35,16 @@ src/
       data/          # Curated decks for EN, ES, FR, DE, JA, KO, ZH + cloze & grammar notes
       source.ts      # Multi-language & Polyglot Mix DrillSource
       speech.ts      # Web Speech API helper (0.75x / 1.0x + fallback)
-      renderer.tsx   # Swipe card, Listening, Word-Chip Cloze, Reverse Recall UI + Auto-Fade CJK
+      renderer.tsx   # InteractionRenderer: swipe card, Listening, Word-Chip Cloze, Reverse Recall UI + Auto-Fade CJK
+      Screen.tsx     # Main component mounted by the Hub (drives sessions through the renderer)
     mentalpulse/     # App 2: 6-module procedural math & pattern trainer
       plugin.ts      # MarrowAppPlugin registration
       generators/    # 6 procedural generators (arithmetic, exponents, fractions, factoring, series/telescoping, factorials)
       validator.ts   # Mathematical equivalence validator (fractions/decimals/commutative factors)
       hints.ts       # Progressive "Mental Shortcut" HintProvider
       keypad.tsx     # Context-aware custom mobile keypad (numeric/fraction/percent & algebraic slots)
-      renderer.tsx   # Math display + keypad + tier progress UI
+      renderer.tsx   # InteractionRenderer: math display + keypad + tier progress UI
+      Screen.tsx     # Main component mounted by the Hub (drives sessions through the renderer)
 ```
 
 ## Strict Import Boundary Rules (NEVER VIOLATE)
