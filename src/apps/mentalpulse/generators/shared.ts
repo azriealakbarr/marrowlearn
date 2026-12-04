@@ -2,7 +2,7 @@ import type { Rng } from '../rng'
 import type { MathProblem, MathToken, Tier } from '../types'
 
 /** What a module generator returns; identity fields are stamped by `generateProblem`. */
-export type ProblemDraft = Omit<MathProblem, 'id' | 'moduleId' | 'tier' | 'seed'>
+export type ProblemDraft = Omit<MathProblem, 'id' | 'topic' | 'tier' | 'seed'>
 
 export type ModuleGenerator = (tier: Tier, rng: Rng) => ProblemDraft
 

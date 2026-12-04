@@ -72,5 +72,5 @@ export function getModule(id: ModuleId): ModuleInfo {
 export function generateProblem(moduleId: ModuleId, tier: Tier, seed: number): MathProblem {
   const normalizedSeed = seed >>> 0
   const draft = getModule(moduleId).generate(tier, createRng(normalizedSeed))
-  return { id: `${moduleId}:${tier}:${normalizedSeed}`, moduleId, tier, seed: normalizedSeed, ...draft }
+  return { id: `${moduleId}:${tier}:${normalizedSeed}`, topic: moduleId, tier, seed: normalizedSeed, ...draft }
 }

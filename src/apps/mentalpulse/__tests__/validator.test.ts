@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { complexity, equivalent, isFactoredForm } from '../math/evaluate'
 import { parseExpression } from '../math/parser'
-import type { ValidationStatus } from '../contract'
-import { validateAnswer, type ValidationTarget } from '../validator'
+import { validateAnswer, type MathCheckStatus, type ValidationTarget } from '../validator'
 
 const numeric = (answer: string, extra: Partial<ValidationTarget> = {}): ValidationTarget => ({
   answer,
@@ -17,7 +16,7 @@ const algebraic = (answer: string, extra: Partial<ValidationTarget> = {}): Valid
   ...extra,
 })
 
-function expectStatus(target: ValidationTarget, cases: Record<ValidationStatus, readonly string[]>) {
+function expectStatus(target: ValidationTarget, cases: Record<MathCheckStatus, readonly string[]>) {
   for (const [status, inputs] of Object.entries(cases)) {
     for (const input of inputs) {
       expect(validateAnswer(target, input).status, `"${input}" for ${target.answer}`).toBe(status)

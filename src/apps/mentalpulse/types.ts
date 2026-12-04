@@ -1,3 +1,5 @@
+import type { DrillItem } from '../../core/types/plugin'
+
 export type ModuleId = 'arithmetic' | 'exponents' | 'fractions' | 'factoring' | 'series' | 'factorials'
 
 export type Tier = 1 | 2 | 3 | 4 | 5
@@ -25,10 +27,11 @@ export type MathToken =
   | { kind: 'sqrt'; body: readonly MathToken[] }
   | { kind: 'sum'; lower: string; upper: string }
 
-export interface MathProblem {
-  /** `${moduleId}:${tier}:${seed}` — enough to regenerate the problem. */
+export interface MathProblem extends DrillItem {
+  /** `${topic}:${tier}:${seed}` — enough to regenerate the problem. */
   id: string
-  moduleId: ModuleId
+  /** Module id; doubles as the core DrillSource topic. */
+  topic: ModuleId
   tier: Tier
   seed: number
   /** Short id of the generator variant, e.g. "pairs-to-ten" or "nested-radical". */
